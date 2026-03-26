@@ -6,108 +6,117 @@
     <title>DreddBotz | Auction Center</title>
     <style>
         :root {
-            --accent-green: #2ecc71;
-            --buy-now-gold: #d49a00;
-            --dark-navy: #1a1f2c;
-            --panel-bg: #242b3d;
-            --stat-bg: rgba(255, 255, 255, 0.05);
+            --primary-green: #2ecc71;
+            --buy-gold: #d49a00;
+            --bg-dark: #0f121d;
+            --card-navy: #1a1f2c;
+            --stat-row: #242b3d;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
-        body { background: var(--dark-navy); color: white; display: flex; flex-direction: column; align-items: center; padding: 30px 15px; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: var(--bg-dark); color: white; display: flex; flex-direction: column; align-items: center; padding: 30px 15px; }
 
         /* HEADER */
-        .header-title { color: var(--accent-green); font-size: 32px; font-weight: 900; font-style: italic; margin-bottom: 25px; text-transform: uppercase; }
-
-        .card {
-            background: var(--panel-bg);
-            border-radius: 30px;
-            width: 100%;
-            max-width: 440px;
-            padding: 30px;
-            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+        .main-title { 
+            color: var(--primary-green); 
+            font-size: 28px; 
+            font-weight: 900; 
+            font-style: italic; 
+            margin-bottom: 25px; 
+            text-transform: uppercase; 
+            letter-spacing: 1px;
         }
 
-        .top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .offline-tag { background: #3f4759; padding: 6px 16px; border-radius: 20px; font-size: 11px; font-weight: 800; }
-        .timer { color: var(--accent-green); font-family: monospace; font-size: 20px; }
+        .auction-card {
+            background: var(--card-navy);
+            border-radius: 28px;
+            width: 100%;
+            max-width: 440px;
+            padding: 25px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
 
-        /* IMAGE & NAME */
-        .display-area { text-align: center; margin-bottom: 20px; }
-        .img-box { width: 160px; height: 160px; border: 1px solid #444; margin: 0 auto; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-        .main-status-text { font-size: 24px; font-weight: 900; font-style: italic; margin-top: 15px; text-transform: uppercase; }
+        .status-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .tag-offline { background: #3f4759; padding: 6px 14px; border-radius: 20px; font-size: 11px; font-weight: 800; }
+        .timer-val { color: var(--primary-green); font-family: monospace; font-size: 20px; letter-spacing: 2px; }
 
-        /* STATS GRID */
-        .stats-grid { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
-        .stat-item { background: var(--stat-bg); padding: 12px; border-radius: 12px; text-align: center; }
-        .stat-label { font-size: 10px; color: #888; text-transform: uppercase; margin-bottom: 2px; }
-        .stat-value { font-size: 18px; font-weight: 800; }
+        .poke-display { text-align: center; margin-bottom: 20px; }
+        .img-frame { width: 180px; height: 180px; border: 1px solid #333; margin: 0 auto; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.1); }
+        .poke-status-text { font-size: 24px; font-weight: 900; font-style: italic; margin-top: 20px; text-transform: uppercase; }
 
-        /* LEVEL & MOVES */
-        .info-box { background: rgba(0,0,0,0.2); border-radius: 15px; padding: 15px; font-size: 14px; margin-bottom: 20px; }
-        .info-row { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
-        .moves-text { font-style: italic; color: #bbb; margin-top: 10px; line-height: 1.4; text-align: center; }
+        /* STAT BLOCKS */
+        .stats-container { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+        .stat-bar { background: var(--stat-row); padding: 12px; border-radius: 12px; text-align: center; }
+        .stat-lbl { font-size: 10px; color: #888; text-transform: uppercase; margin-bottom: 2px; }
+        .stat-num { font-size: 18px; font-weight: 800; }
 
-        .price-tag { font-size: 48px; font-weight: 900; color: #ffcc00; text-align: center; margin-bottom: 20px; font-family: monospace; }
+        /* INFO BOX */
+        .info-panel { background: rgba(0,0,0,0.2); border-radius: 15px; padding: 15px; font-size: 14px; margin-bottom: 20px; }
+        .info-line { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .moves-txt { font-style: italic; color: #aaa; margin-top: 10px; text-align: center; line-height: 1.4; }
+
+        .curr-price { font-size: 44px; font-weight: 900; color: #ffcc00; text-align: center; margin-bottom: 5px; font-family: monospace; }
+        .bidder-name { text-align: center; font-size: 12px; color: #777; margin-bottom: 20px; }
+
+        input { width: 100%; background: #121620; border: 1px solid #333; padding: 16px; border-radius: 12px; color: white; margin-bottom: 12px; outline: none; }
         
-        input { width: 100%; background: #121620; border: 1px solid #333; padding: 15px; border-radius: 12px; color: white; margin-bottom: 10px; text-align: center; outline: none; }
-        
-        /* BUTTONS */
-        .btn-green { width: 100%; background: #1eb972; color: white; border: none; padding: 18px; border-radius: 15px; font-weight: 900; font-size: 18px; cursor: pointer; text-transform: uppercase; }
-        .btn-gold { width: 100%; background: var(--buy-now-gold); color: black; border: none; padding: 15px; border-radius: 15px; font-weight: 900; cursor: pointer; margin-top: 10px; }
+        /* ACTION BUTTONS */
+        .btn-bid { width: 100%; background: #1eb972; color: white; border: none; padding: 18px; border-radius: 15px; font-weight: 900; font-size: 18px; cursor: pointer; text-transform: uppercase; }
+        .btn-buy { width: 100%; background: var(--buy-gold); color: black; border: none; padding: 16px; border-radius: 15px; font-weight: 900; cursor: pointer; margin-top: 12px; }
 
-        /* SECRET DREDDBOTZ HIDER */
-        .secret-trigger { color: #1e2433; font-size: 14px; font-weight: 900; margin-top: 60px; cursor: pointer; letter-spacing: 3px; }
-        #admin-panel { display: none; margin-top: 20px; width: 100%; max-width: 440px; background: #111; padding: 20px; border-radius: 20px; border: 1px solid #333; }
+        /* SECRET ADMIN TRIGGER */
+        .footer-secret { color: #1e2433; font-size: 14px; font-weight: 900; margin-top: 50px; cursor: pointer; letter-spacing: 4px; user-select: none; }
+        #admin-panel { display: none; margin-top: 25px; width: 100%; max-width: 440px; background: #111; padding: 20px; border-radius: 20px; border: 1px solid #333; }
+        .magic-area { width: 100%; height: 120px; background: #000; color: #2ecc71; font-family: monospace; padding: 10px; border: 1px solid #444; margin-bottom: 15px; }
     </style>
 </head>
 <body>
 
-    <div class="header-title">DREDDBOTZ AUCTIONS</div>
+    <div class="main-title">DREDDBOTZ AUCTIONS</div>
 
-    <div class="card">
-        <div class="top-row">
-            <div class="offline-tag">OFFLINE</div>
-            <div class="timer">-- : --</div>
+    <div class="auction-card">
+        <div class="status-header">
+            <div class="tag-offline">OFFLINE</div>
+            <div class="timer-val">-- : --</div>
         </div>
 
-        <div class="display-area">
-            <div class="img-box"><img src="" id="poke-img" style="max-width:100%"></div>
-            <h2 class="main-status-text" id="poke-name">NEXT AUCTION COMING SOON...</h2>
+        <div class="poke-display">
+            <div class="img-frame"><img src="" id="target-img" style="max-width:100%"></div>
+            <h2 class="poke-status-text" id="target-name">NEXT AUCTION COMING SOON...</h2>
         </div>
 
-        <div class="stats-grid">
-            <div class="stat-item"><div class="stat-label">HP</div><div class="stat-value" id="hp-val">0 / 0</div></div>
-            <div class="stat-item"><div class="stat-label">ATK</div><div class="stat-value" id="atk-val">0 / 0</div></div>
-            <div class="stat-item"><div class="stat-label">DEF</div><div class="stat-value" id="def-val">0 / 0</div></div>
-            <div class="stat-item"><div class="stat-label">SPD</div><div class="stat-value" id="spd-val">0 / 0</div></div>
+        <div class="stats-container">
+            <div class="stat-bar"><div class="stat-lbl">HP</div><div class="stat-num" id="hp-txt">0 / 0</div></div>
+            <div class="stat-bar"><div class="stat-lbl">ATK</div><div class="stat-num" id="atk-txt">0 / 0</div></div>
+            <div class="stat-bar"><div class="stat-lbl">DEF</div><div class="stat-num" id="def-txt">0 / 0</div></div>
+            <div class="stat-bar"><div class="stat-lbl">SPD</div><div class="stat-num" id="spd-txt">0 / 0</div></div>
         </div>
 
-        <div class="info-box">
-            <div class="info-row"><span>Level:</span><span id="lvl-val">100</span></div>
-            <div class="info-row"><span>G-Max:</span><span id="gmax-val">No</span></div>
-            <div class="moves-text" id="moves-val">Hyper Beam, Psycho Boost, Superpower, Pursuit</div>
+        <div class="info-panel">
+            <div class="info-line"><span>Level:</span><span id="lvl-txt">100</span></div>
+            <div class="info-line"><span>G-Max:</span><span id="gmax-txt">No</span></div>
+            <div class="moves-txt" id="moves-txt">Hyper Beam, Psycho Boost, Superpower, Pursuit</div>
         </div>
 
-        <div class="price-tag" id="curr-price">0</div>
+        <div class="curr-price" id="price-display">0</div>
+        <div class="bidder-name">High Bidder: <span id="user-display">None</span></div>
         
-        <input type="text" id="wa-name" placeholder="WhatsApp Name">
-        <input type="number" id="bid-amt" placeholder="Enter New Bid">
+        <input type="text" id="wa-input" placeholder="WhatsApp Name">
+        <input type="number" id="bid-input" placeholder="Enter New Bid">
         
-        <button class="btn-green" onclick="placeBid()">PLACE BID</button>
-        <button class="btn-gold">BUY IT NOW: $200,000,000</button>
+        <button class="btn-bid" onclick="sendBid()">PLACE BID</button>
+        <button class="btn-buy" id="buy-btn">BUY IT NOW: $200,000,000</button>
     </div>
 
-    <div class="secret-trigger" onclick="unlockAdmin()">DREDDBOTZ</div>
+    <div class="footer-secret" onclick="checkAdmin()">DREDDBOTZ</div>
 
     <div id="admin-panel">
-        <h3 style="color:var(--accent-green); margin-bottom:10px;">MAGIC PASTE TERMINAL</h3>
-        <textarea id="magic-paste" style="width:100%; height:120px; background:#000; color:var(--accent-green); font-family:monospace; padding:10px; border:1px solid #444;" placeholder="Paste Bot Stats Here..."></textarea>
-        <button class="btn-green" style="background:#3b82f6; margin-top:10px;" onclick="processMagic()">MAGIC PASTE</button>
-        <hr style="margin:20px 0; border:0; border-top:1px solid #333;">
-        <input type="text" id="adm-name" placeholder="Name">
-        <input type="text" id="adm-gmax" placeholder="G-Max Factor?">
-        <button class="btn-green" onclick="deployAuction()">DEPLOY AUCTION</button>
+        <h4 style="color:var(--primary-green); margin-bottom:12px;">MAGIC PASTE</h4>
+        <textarea id="magic-input" class="magic-area" placeholder="Paste bot output here..."></textarea>
+        <button class="btn-bid" style="background:#3498db; margin-bottom:15px;" onclick="runMagic()">MAGIC PASTE</button>
+        <input type="text" id="adm-name" placeholder="Dragon Name">
+        <input type="text" id="adm-gmax" placeholder="G-Max Factor (Yes/No)">
+        <button class="btn-bid" onclick="pushAuction()">DEPLOY AUCTION</button>
     </div>
 
     <script type="module">
@@ -124,32 +133,33 @@
 
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
-        const auctionRef = ref(db, 'currentAuction');
+        const refA = ref(db, 'currentAuction');
 
-        window.unlockAdmin = function() {
-            if(prompt("Identity?") === "dredd123") {
+        // ADMIN ACCESS
+        window.checkAdmin = function() {
+            if(prompt("Admin Password?") === "dredd123") {
                 document.getElementById('admin-panel').style.display = 'block';
                 window.scrollTo(0, document.body.scrollHeight);
             }
         };
 
-        window.processMagic = function() {
-            const text = document.getElementById('magic-paste').value;
-            // PARSING LOGIC
-            const name = text.split('@')[0].trim();
-            const hp = text.match(/HP:\s*(\d+)/)?.[1] || "0";
-            const atk = text.match(/Atk:\s*(\d+)/)?.[1] || "0";
-            const def = text.match(/Def:\s*(\d+)/)?.[1] || "0";
-            const spd = text.match(/Spe:\s*(\d+)/)?.[1] || "0";
-            const moves = text.match(/- (.*)/g)?.map(m => m.replace('- ', '')) || [];
+        // MAGIC PASTE LOGIC
+        window.runMagic = function() {
+            const raw = document.getElementById('magic-input').value;
+            const name = raw.split('@')[0].trim();
+            const hp = raw.match(/HP:\s*(\d+)/)?.[1] || "0";
+            const atk = raw.match(/Atk:\s*(\d+)/)?.[1] || "0";
+            const def = raw.match(/Def:\s*(\d+)/)?.[1] || "0";
+            const spd = raw.match(/Spe:\s*(\d+)/)?.[1] || "0";
+            const moves = raw.match(/- (.*)/g)?.map(m => m.replace('- ', '')) || [];
 
             document.getElementById('adm-name').value = name;
-            // Hidden fields or internal state would hold stats for deployment
-            alert("Bot Data Parsed for " + name);
+            // You can map other stats here as needed
+            alert("Parsed data for " + name);
         };
 
-        window.deployAuction = function() {
-            set(auctionRef, {
+        window.pushAuction = function() {
+            set(refA, {
                 name: document.getElementById('adm-name').value,
                 gmax: document.getElementById('adm-gmax').value,
                 price: 1000000,
@@ -158,11 +168,13 @@
             document.getElementById('admin-panel').style.display = 'none';
         };
 
-        onValue(auctionRef, (snap) => {
+        onValue(refA, (snap) => {
             const d = snap.val();
             if(d) {
-                document.getElementById('poke-name').innerText = d.name;
-                document.getElementById('curr-price').innerText = d.price.toLocaleString();
+                document.getElementById('target-name').innerText = d.name;
+                document.getElementById('price-display').innerText = d.price.toLocaleString();
+                document.getElementById('user-display').innerText = d.user;
+                document.getElementById('gmax-txt').innerText = d.gmax;
             }
         });
     </script>
