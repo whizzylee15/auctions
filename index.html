@@ -8,7 +8,6 @@
     <link rel="icon" type="image/png" href="logo.png">
     <link rel="apple-touch-icon" href="logo.png">
     <meta property="og:title" content="DreddBotz Auctions">
-    <meta property="og:description" content="Join the high-stakes Pokemon auction live!">
     <meta property="og:image" content="logo.png">
 
     <style>
@@ -47,13 +46,12 @@
         .bid-btn { width: 100%; background: linear-gradient(135deg, #25D366 0%, #128C7E 100%); color: white; border: none; padding: 15px; border-radius: 15px; font-weight: 900; text-transform: uppercase; cursor: pointer; margin-bottom: 10px; }
         .bin-btn { width: 100%; background: linear-gradient(135deg, #facc15 0%, #ca8a04 100%); color: #000; border: none; padding: 12px; border-radius: 15px; font-weight: 900; text-transform: uppercase; cursor: pointer; display: none; margin-top: 5px; }
         
-        /* OVERLAYS */
         .winner-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 5000; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
         .confetti { position: fixed; width: 10px; height: 10px; z-index: 6000; top: -10px; animation: fall linear forwards; }
         @keyframes fall { to { transform: translateY(105vh) rotate(360deg); } }
 
-        #admin-controls { display: none; margin-top: 20px; border: 1px solid #4ade80; position: relative; z-index: 10000; }
-        .secret-trigger { position: fixed; bottom: 5px; left: 50%; transform: translateX(-50%); z-index: 10001; color: rgba(255,255,255,0.15); font-size: 10px; cursor: pointer; letter-spacing: 2px; font-weight: bold; padding: 10px; }
+        #admin-controls { display: none; margin-top: 20px; border: 1px solid #4ade80; }
+        .secret-trigger { position: fixed; bottom: 5px; left: 50%; transform: translateX(-50%); z-index: 10001; color: rgba(255,255,255,0.15); font-size: 10px; cursor: pointer; padding: 10px; }
     </style>
 </head>
 <body>
@@ -85,7 +83,7 @@
             <div class="main-stats">
                 <div class="stat-box">HP<span class="stat-val" id="stat-hp">--</span></div>
                 <div class="stat-box">ATK<span class="stat-val" id="stat-atk">--</span></div>
-                <div class="stat-box)DEF<span class="stat-val" id="stat-def">--</span></div>
+                <div class="stat-box">DEF<span class="stat-val" id="stat-def">--</span></div>
                 <div class="stat-box">SPD<span class="stat-val" id="stat-spd">--</span></div>
             </div>
 
@@ -136,7 +134,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getDatabase, ref, onValue, set, push, query, limitToLast } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+        import { getDatabase, ref, onValue, set, push, query, limitToLast, remove } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBcM0fxpxgERCT2NLAfOxYlbikGdNC2P9M",
@@ -194,23 +192,24 @@
 
         onValue(query(historyRef, limitToLast(5)), (snap) => {
             const rows = document.getElementById('bid-history-rows');
-            rows.innerHTML = "";
             const data = snap.val();
-            if (data) {
-                Object.values(data).reverse().forEach((bid, i) => {
-                    const tr = `<tr class="${i===0?'top-bidder':''}"><td>${bid.user}</td><td>$${bid.amount.toLocaleString()}</td></tr>`;
-                    rows.innerHTML += tr;
-                });
+            if (!data) {
+                rows.innerHTML = "<tr><td colspan='2' style='text-align:center; color:#6b7280;'>Waiting for first bid...</td></tr>";
+                return;
             }
+            rows.innerHTML = "";
+            Object.values(data).reverse().forEach((bid, i) => {
+                const tr = `<tr class="${i===0?'top-bidder':''}"><td>${bid.user}</td><td>$${bid.amount.toLocaleString()}</td></tr>`;
+                rows.innerHTML += tr;
+            });
         });
 
-        window.forceCloseWinner = function() {
+        window.forceCloseWinner = async function() {
             document.getElementById('winner-modal').style.display = 'none';
             const fanfare = document.getElementById('win-sound');
             fanfare.pause();
             fanfare.currentTime = 0;
 
-            // UI RESET TO STANDBY
             document.getElementById('poke-name').innerText = "Next Auction Coming Soon...";
             document.getElementById('poke-img').src = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/dragon-egg.png";
             document.getElementById('display-price').innerText = "0";
@@ -218,16 +217,9 @@
             document.getElementById('timer-display').innerText = "--:--";
             document.getElementById('status-tag').innerText = "Offline";
             document.getElementById('status-tag').className = "tag tag-waiting";
-            document.getElementById('stat-hp').innerText = "--";
-            document.getElementById('stat-atk').innerText = "--";
-            document.getElementById('stat-def').innerText = "--";
-            document.getElementById('stat-spd').innerText = "--";
-            document.getElementById('info-lvl').innerText = "--";
-            document.getElementById('info-gmax').innerText = "--";
-            document.getElementById('info-moves').innerText = "Waiting for admin...";
-            document.getElementById('bid-button').disabled = true;
-            document.getElementById('bin-button').style.display = 'none';
+            document.getElementById('bid-history-rows').innerHTML = ""; 
             
+            await remove(historyRef);
             globalAuctionEnded = false; 
         };
 
@@ -312,6 +304,9 @@
             const search = document.getElementById('poke-search').value.toLowerCase();
             const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${search}`);
             const data = await res.json();
+            
+            await remove(historyRef);
+
             set(auctionRef, {
                 name: data.name.toUpperCase(),
                 img: data.sprites.other['official-artwork'].front_default,
@@ -328,7 +323,7 @@
                 isSold: false,
                 endTime: Date.now() + (parseInt(document.getElementById('new-duration').value) * 60000)
             });
-            set(historyRef, null);
+
             document.getElementById('admin-controls').style.display = 'none';
         };
     </script>
