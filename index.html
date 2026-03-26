@@ -3,17 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DreddBotz | Master Auction</title>
+    <title>DreddBotz | Auction Center</title>
     
     <link rel="icon" type="image/png" href="logo.png">
     <link rel="apple-touch-icon" href="logo.png">
 
     <style>
         :root {
-            --primary-gold: #facc15;
+            --primary-blue: #3b82f6; /* ELECTRIC BLUE */
             --dark-bg: #0a0a0a;
             --glass-bg: rgba(20, 20, 20, 0.98);
-            --border-color: rgba(250, 204, 21, 0.3);
+            --border-color: rgba(59, 130, 246, 0.4);
             --lose-red: #f87171;
             --win-green: #4ade80;
         }
@@ -26,24 +26,23 @@
             display: flex; 
             flex-direction: column; 
             align-items: center; 
-            padding: 20px; 
+            padding: 40px 20px 20px; /* SPACE FOR TOP */
             min-height: 100vh;
         }
 
         /* HEADER */
-        .header-logo { width: 70px; height: 70px; margin-bottom: 5px; object-fit: contain; }
-        h1 { font-size: 12px; text-transform: uppercase; color: #666; letter-spacing: 2px; }
-        .main-title { font-size: 24px; font-weight: 800; margin-bottom: 20px; }
+        .header-logo { width: 80px; height: 80px; margin-bottom: 10px; object-fit: contain; }
+        .main-title { font-size: 30px; font-weight: 900; margin-bottom: 25px; color: white; letter-spacing: 1px; }
 
         /* MAIN CARD */
         .container {
             background: var(--glass-bg);
-            border: 1px solid var(--border-color);
+            border: 2px solid var(--border-color);
             border-radius: 24px;
             width: 100%;
             max-width: 400px;
             padding: 25px;
-            box-shadow: 0 15px 50px rgba(0,0,0,0.8);
+            box-shadow: 0 15px 50px rgba(59, 130, 246, 0.15);
             position: relative;
             z-index: 5;
         }
@@ -52,34 +51,36 @@
         .tag { font-size: 10px; font-weight: bold; padding: 4px 12px; border-radius: 99px; text-transform: uppercase; }
         .tag-live { background: #16a34a; }
         .tag-waiting { background: #4b5563; }
-        #timer-display { color: var(--win-green); font-family: monospace; font-size: 18px; font-weight: bold; }
+        #timer-display { color: var(--primary-blue); font-family: monospace; font-size: 18px; font-weight: bold; }
 
         .poke-display { text-align: center; margin-bottom: 20px; }
-        #poke-img { width: 160px; height: 160px; filter: drop-shadow(0 0 20px rgba(255,255,255,0.05)); }
-        #poke-name { font-size: 22px; font-weight: 900; font-style: italic; margin-top: 10px; text-transform: uppercase; }
+        #poke-img { width: 170px; height: 170px; filter: drop-shadow(0 0 20px rgba(59, 130, 246, 0.2)); }
+        #poke-name { font-size: 24px; font-weight: 900; margin-top: 15px; text-transform: uppercase; color: #fff; }
         
         /* STATS GRID */
         .stat-grid { display: grid; grid-template-cols: 1fr 1fr; gap: 10px; margin: 20px 0; }
-        .stat-box { background: rgba(255,255,255,0.05); padding: 12px; border-radius: 12px; text-align: center; border: 1px solid rgba(255,255,255,0.05); }
+        .stat-box { background: rgba(59, 130, 246, 0.05); padding: 12px; border-radius: 12px; text-align: center; border: 1px solid rgba(255,255,255,0.05); }
         .stat-label { display: block; font-size: 10px; color: #9ca3af; text-transform: uppercase; margin-bottom: 2px; }
         .stat-val { font-size: 16px; font-weight: bold; color: white; }
 
         /* BIDDING */
         .bid-section { text-align: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; }
-        #display-price { font-size: 42px; font-weight: 900; color: var(--primary-gold); font-family: monospace; }
+        #display-price { font-size: 44px; font-weight: 900; color: var(--primary-blue); font-family: monospace; text-shadow: 0 0 10px rgba(59, 130, 246, 0.3); }
         
-        input { width: 100%; background: #1a1a1a; border: 1px solid #333; padding: 15px; border-radius: 12px; color: white; margin-top: 15px; text-align: center; font-size: 14px; outline: none; }
-        .btn-gold { width: 100%; background: var(--primary-gold); color: black; border: none; padding: 16px; border-radius: 14px; font-weight: 800; text-transform: uppercase; cursor: pointer; margin-top: 10px; }
+        input { width: 100%; background: #111; border: 1px solid #333; padding: 15px; border-radius: 12px; color: white; margin-top: 15px; text-align: center; font-size: 14px; outline: none; transition: 0.3s; }
+        input:focus { border-color: var(--primary-blue); }
+        .btn-blue { width: 100%; background: var(--primary-blue); color: white; border: none; padding: 18px; border-radius: 14px; font-weight: 800; text-transform: uppercase; cursor: pointer; margin-top: 10px; transition: 0.2s; }
+        .btn-blue:active { transform: scale(0.98); }
 
         /* OVERLAYS */
         .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.98); z-index: 5000; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
-        .result-box { background: #111; border: 2px solid var(--primary-gold); padding: 35px; border-radius: 28px; text-align: center; width: 100%; max-width: 360px; box-shadow: 0 0 50px rgba(0,0,0,1); }
+        .result-box { background: #111; border: 2px solid var(--primary-blue); padding: 35px; border-radius: 28px; text-align: center; width: 100%; max-width: 360px; box-shadow: 0 0 50px rgba(0,0,0,1); }
         .lose-theme { border-color: var(--lose-red) !important; }
         .lose-text { color: var(--lose-red) !important; }
 
         /* ADMIN PANEL (HIDDEN) */
         #admin-controls { display: none; margin-top: 20px; border: 2px solid var(--win-green); padding: 20px; border-radius: 20px; width: 100%; max-width: 400px; background: #111; z-index: 10; }
-        .secret-trigger { width: 100%; text-align: center; margin-top: 40px; color: #1a1a1a; font-size: 10px; cursor: pointer; padding: 20px; z-index: 9999; position: relative; }
+        .secret-trigger { width: 100%; text-align: center; margin-top: 50px; color: #1a1a1a; font-size: 10px; cursor: pointer; padding: 20px; z-index: 9999; position: relative; }
     </style>
 </head>
 <body>
@@ -90,16 +91,15 @@
 
     <div id="result-overlay" class="overlay">
         <div id="modal-card" class="result-box">
-            <h1 id="result-title" style="color: var(--primary-gold); font-size: 36px; margin-bottom: 10px;">SOLD!</h1>
+            <h1 id="result-title" style="color: var(--primary-blue); font-size: 36px; margin-bottom: 10px;">SOLD!</h1>
             <h2 id="final-winner-info" style="margin: 15px 0; font-size: 22px;">---</h2>
-            <p id="result-msg" style="color: #9ca3af; font-size: 14px; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 12px; line-height: 1.5;">Contact admin for your prize!</p>
-            <button onclick="forceReset()" class="btn-gold" style="background: white; margin-top: 25px;">CLOSE & RESET</button>
+            <p id="result-msg" style="color: #9ca3af; font-size: 14px; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 12px;">Contact admin for prize!</p>
+            <button onclick="forceReset()" class="btn-blue" style="background: white; color: black; margin-top: 25px;">CLOSE & RESET</button>
         </div>
     </div>
 
     <img src="logo.png" class="header-logo">
-    <h1>One More Step</h1>
-    <div class="main-title">DreddBotz Thunder</div>
+    <div class="main-title">DreddBotz Auctions</div>
 
     <div class="container">
         <div class="status-bar">
@@ -109,7 +109,7 @@
 
         <div class="poke-display">
             <img id="poke-img" src="https://archives.bulbagarden.net/media/upload/a/a1/Egg_Dream.png">
-            <h2 id="poke-name">Next Auction Soon...</h2>
+            <h2 id="poke-name">Awaiting Auction...</h2>
         </div>
 
         <div class="stat-grid">
@@ -121,12 +121,12 @@
 
         <div class="bid-section">
             <div id="display-price">$0</div>
-            <p style="font-size: 12px; color: #666;">High Bidder: <span id="display-user" style="color:#aaa">None</span></p>
+            <p style="font-size: 12px; color: #666;">Highest Bidder: <span id="display-user" style="color:#aaa">None</span></p>
         </div>
 
         <input type="text" id="userInput" placeholder="WhatsApp Name">
-        <input type="number" id="bidInput" placeholder="Min +1,000,000">
-        <button id="bid-button" class="btn-gold" onclick="placeBid()">PLACE BID</button>
+        <input type="number" id="bidInput" placeholder="Enter Bid (+1M)">
+        <button id="bid-button" class="btn-blue" onclick="placeBid()">PLACE BID</button>
     </div>
 
     <div class="secret-trigger" onclick="toggleAdmin()">𝐃𝐑𝐄𝐃𝐃𝐁𝐎𝐓𝐙</div>
@@ -136,19 +136,19 @@
         <button onclick="parseBotMessage()" style="width:100%; margin-bottom:10px; background:var(--win-green); border:none; padding:10px; border-radius:10px; font-weight:bold; cursor:pointer;">🪄 Auto-Fill</button>
         <input type="text" id="poke-search" placeholder="Pokemon Name">
         <div style="display: grid; grid-template-cols: 1fr 1fr; gap: 5px;">
-            <input type="text" id="new-lvl" placeholder="Lvl"><input type="text" id="new-hp" placeholder="HP">
-            <input type="text" id="new-atk" placeholder="Atk"><input type="text" id="new-def" placeholder="Def">
-            <input type="text" id="new-spd" placeholder="Spd"><input type="text" id="new-gmax" placeholder="G-Max">
+            <input type="text" id="new-hp" placeholder="HP"><input type="text" id="new-atk" placeholder="Atk">
+            <input type="text" id="new-def" placeholder="Def"><input type="text" id="new-spd" placeholder="Spd">
         </div>
         <input type="number" id="new-start-bid" placeholder="Start Price">
         <input type="number" id="new-duration" placeholder="Minutes">
-        <button onclick="updateAuction()" class="btn-gold" style="background:var(--win-green);">🚀 Start Live Auction</button>
+        <button onclick="updateAuction()" class="btn-blue" style="background:var(--win-green); color:black;">🚀 Launch Auction</button>
     </div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getDatabase, ref, onValue, set, remove } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
+        // FIREBASE CONFIG
         const firebaseConfig = {
             apiKey: "AIzaSyBcM0fxpxgERCT2NLAfOxYlbikGdNC2P9M",
             authDomain: "dreddbotz-auctions.firebaseapp.com",
@@ -180,15 +180,13 @@
                 document.getElementById('status-tag').innerText = "LIVE";
                 startTimer(data.endTime);
             } else {
-                // RESET TO DRAGON EGG STATE
                 document.getElementById('poke-img').src = eggImg;
-                document.getElementById('poke-name').innerText = "Next Auction Soon...";
+                document.getElementById('poke-name').innerText = "Awaiting Auction...";
                 document.getElementById('display-price').innerText = "$0";
                 document.getElementById('display-user').innerText = "None";
                 document.getElementById('status-tag').className = "tag tag-waiting";
                 document.getElementById('status-tag').innerText = "Offline";
                 document.getElementById('timer-display').innerText = "--:--";
-                // Clear stats
                 ['hp','atk','def','spd'].forEach(s => document.getElementById('stat-'+s).innerText = '--');
             }
         });
@@ -196,7 +194,7 @@
         window.placeBid = function() {
             const user = document.getElementById('userInput').value;
             const amount = parseInt(document.getElementById('bidInput').value);
-            if (!user) return alert("Enter your WhatsApp name!");
+            if (!user) return alert("Enter WhatsApp name!");
             
             onValue(auctionRef, (snap) => {
                 const data = snap.val();
@@ -216,7 +214,6 @@
             const overlay = document.getElementById('result-overlay');
             const card = document.getElementById('modal-card');
             const title = document.getElementById('result-title');
-            const msg = document.getElementById('result-msg');
             
             overlay.style.display = 'flex';
             document.getElementById('final-winner-info').innerText = `${winner} ($${price.toLocaleString()})`;
@@ -224,15 +221,13 @@
             if (myName !== "" && myName === winner.toLowerCase()) {
                 document.getElementById('win-sound').play();
                 title.innerText = "YOU WON!";
-                title.style.color = "var(--primary-gold)";
+                title.style.color = "var(--primary-blue)";
                 card.className = "result-box";
-                msg.innerText = "Congratulations! Take a screenshot and send it to Whizzy immediately to claim your prize!";
             } else {
                 document.getElementById('lose-sound').play();
                 title.innerText = "YOU LOST!";
                 title.classList.add('lose-text');
                 card.classList.add('lose-theme');
-                msg.innerText = `Sold to ${winner}. Don't give up! Join the next auction for another chance.`;
             }
         }
 
@@ -242,7 +237,7 @@
         };
 
         window.toggleAdmin = function() {
-            const key = prompt("Enter 𝐃𝐑𝐄𝐃𝐃𝐁𝐎𝐓𝐙 Key:");
+            const key = prompt("Key:");
             if (key === "dredd123") {
                 document.getElementById('admin-controls').style.display = 'block';
                 window.scrollTo(0, document.body.scrollHeight);
@@ -271,7 +266,7 @@
             const text = document.getElementById('magic-paste').value;
             const nameMatch = text.split('\n')[0].replace(/[^a-zA-Z]/g, "").trim();
             if(nameMatch) document.getElementById('poke-search').value = nameMatch;
-            const regex = { lvl: /🏹 \*Level:\* (.*)/, hp: /🔋 \*HP:\* (.*)/, spd: /⚡ \*Speed:\* (.*)/, def: /🛡 \*Defense:\* (.*)/, atk: /⚔️ \*Attack:\* (.*)/ };
+            const regex = { hp: /🔋 \*HP:\* (.*)/, spd: /⚡ \*Speed:\* (.*)/, def: /🛡 \*Defense:\* (.*)/, atk: /⚔️ \*Attack:\* (.*)/ };
             for (let key in regex) { 
                 const match = text.match(regex[key]); 
                 if (match) document.getElementById('new-' + key).value = match[1].trim(); 
