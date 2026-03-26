@@ -67,9 +67,7 @@
 
         .poke-display { text-align: center; margin-bottom: 20px; }
         
-        /* PERMANENT EGG SVG */
         #egg-icon { width: 140px; height: 140px; margin: 0 auto; filter: drop-shadow(0 0 15px var(--primary-blue)); }
-
         #poke-name { font-size: 24px; font-weight: 900; margin-top: 15px; font-style: italic; color: white; }
         
         .stat-grid { display: grid; grid-template-cols: 1fr 1fr; gap: 10px; margin: 20px 0; }
@@ -98,7 +96,13 @@
             <div id="egg-icon">
                 <svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
                     <path d="M50 10C25 10 10 45 10 75C10 95 28 110 50 110C72 110 90 95 90 75C90 45 75 10 50 10Z" fill="#ffffff" stroke="#3b82f6" stroke-width="3"/>
-                    <path d="M30 70 Q 50 50 70 70" fill="none" stroke="#3b82f6" stroke-width="2" stroke-dasharray="4"/>
+                    <g fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-opacity="0.6">
+                        <path d="M30 30 Q 35 25 40 30 M 60 30 Q 65 25 70 30"/>
+                        <path d="M25 45 Q 30 40 35 45 M 45 45 Q 50 40 55 45 M 65 45 Q 70 40 75 45"/>
+                        <path d="M20 60 Q 25 55 30 60 M 40 60 Q 45 55 50 60 M 60 60 Q 65 55 70 60 M 80 60 Q 85 55 90 60"/>
+                        <path d="M25 75 Q 30 70 35 75 M 45 75 Q 50 70 55 75 M 65 75 Q 70 70 75 75"/>
+                        <path d="M35 90 Q 40 85 45 90 M 55 90 Q 60 85 65 90"/>
+                    </g>
                 </svg>
             </div>
             <h2 id="poke-name">Awaiting Auction...</h2>
@@ -116,8 +120,8 @@
             <p style="font-size: 12px; color: #666;">Highest Bidder: <span id="display-user" style="color: var(--primary-blue)">None</span></p>
         </div>
 
-        <input type="text" id="userInput" placeholder="Your Name">
-        <input type="number" id="bidInput" placeholder="Enter Bid">
+        <input type="text" id="userInput" placeholder="WhatsApp Name">
+        <input type="number" id="bidInput" placeholder="Enter Bid (+1M)">
         <button id="bid-button" class="btn-blue" onclick="placeBid()">PLACE BID</button>
     </div>
 
@@ -125,7 +129,7 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getDatabase, ref, onValue, set, runTransaction } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
-        // INTEGRATED NEW CREDENTIALS
+        // VERIFIED CREDENTIALS FROM SCREENSHOT
         const firebaseConfig = {
             apiKey: "AIzaSyDlWLuabs0mV8MFHZpMHdSx9mJDbbaQLV0",
             authDomain: "dreddbotz-auctions-87f4c.firebaseapp.com",
@@ -140,7 +144,41 @@
         const db = getDatabase(app);
         const auctionRef = ref(db, 'currentAuction');
 
-        // ... Auction logic for bid updates and timer alerts ...
+        // Logic for Blue Flash and Timer Pulse
+        function triggerFlash() {
+            const price = document.getElementById('display-price');
+            price.classList.remove('flash-active');
+            void price.offsetWidth;
+            price.classList.add('flash-active');
+        }
+
+        onValue(auctionRef, (snapshot) => {
+            const data = snapshot.val();
+            if (data) {
+                document.getElementById('display-price').innerText = data.price.toLocaleString();
+                document.getElementById('display-user').innerText = data.user || "None";
+                document.getElementById('poke-name').innerText = data.name || "Awaiting...";
+                document.getElementById('stat-hp').innerText = data.hp || "--";
+                document.getElementById('stat-atk').innerText = data.atk || "--";
+                document.getElementById('stat-def').innerText = data.def || "--";
+                document.getElementById('stat-spd').innerText = data.spd || "--";
+                triggerFlash();
+            }
+        });
+
+        window.placeBid = function() {
+            const name = document.getElementById('userInput').value;
+            const bid = parseInt(document.getElementById('bidInput').value);
+            if (!name || isNaN(bid)) return alert("Please fill all fields!");
+
+            runTransaction(auctionRef, (current) => {
+                if (current && bid > current.price) {
+                    current.price = bid;
+                    current.user = name;
+                }
+                return current;
+            });
+        };
     </script>
 </body>
 </html>
