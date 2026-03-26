@@ -35,6 +35,7 @@
 
         .status-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
         .tag-offline { background: #3f4759; padding: 6px 14px; border-radius: 20px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
+        .tag-live { background: #e74c3c; animation: pulse 1.5s infinite; }
         .timer-val { color: var(--primary-green); font-family: monospace; font-size: 18px; font-weight: bold; }
 
         .poke-display { text-align: center; margin-bottom: 20px; }
@@ -58,6 +59,8 @@
 
         .footer-secret { color: #1e2433; font-size: 14px; font-weight: 900; margin-top: 50px; cursor: pointer; letter-spacing: 4px; user-select: none; text-align: center; width: 100%; }
         #admin-panel { display: none; margin-top: 25px; width: 100%; max-width: 440px; background: #111; padding: 20px; border-radius: 20px; border: 1px solid #333; }
+
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
     </style>
 </head>
 <body>
@@ -99,7 +102,7 @@
     <div class="footer-secret" onclick="toggleAdmin()">𝐃𝐑𝐄𝐃𝐃𝐁𝐎𝐓𝐙</div>
 
     <div id="admin-panel">
-        <textarea id="magic-paste" style="width:100%; height:80px; background:#000; color:#0f0; padding:10px;" placeholder="Paste stats here..."></textarea>
+        <textarea id="magic-paste" style="width:100%; height:80px; background:#000; color:#0f0; padding:10px; font-family:monospace;" placeholder="Paste stats here..."></textarea>
         <button class="btn-bid" style="font-size:12px; background:#444;" onclick="parseStats()">1. Auto-Fill Stats</button>
         <input type="text" id="adm-img" placeholder="Image URL" style="margin-top:10px;">
         <input type="number" id="adm-mins" placeholder="Minutes">
@@ -110,7 +113,7 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getDatabase, ref, onValue, set, update } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
-        // RESTORED v8.0 CREDENTIALS FROM SCREENSHOT
+        // NEW CREDENTIALS APPLIED
         const firebaseConfig = {
             apiKey: "AIzaSyDlWLuabs0mV8MFHZpMHdSx9mJDbbaQLV0",
             authDomain: "dreddbotz-auctions-87f4c.firebaseapp.com",
@@ -124,14 +127,88 @@
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
         const auctionRef = ref(db, 'liveAuction');
+        let timer;
 
-        window.toggleAdmin = () => {
-            if (prompt("Admin Key:") === "dredd8") {
-                document.getElementById('admin-panel').style.display = 'block';
-            }
+        window.toggleAdmin = () => { if(prompt("Key:") === "dredd8") document.getElementById('admin-panel').style.display='block'; };
+
+        window.parseStats = () => {
+            const val = document.getElementById('magic-paste').value;
+            try {
+                document.getElementById('poke-name').innerText = val.match(/Name: (.*)/)[1];
+                document.getElementById('stat-hp').innerText = val.match(/HP: (\d+)/)[1];
+                document.getElementById('stat-atk').innerText = val.match(/Atk: (\d+)/)[1];
+                document.getElementById('stat-def').innerText = val.match(/Def: (\d+)/)[1];
+                document.getElementById('stat-spd').innerText = val.match(/Spd: (\d+)/)[1];
+                document.getElementById('info-lvl').innerText = val.match(/Level: (\d+)/)[1];
+                document.getElementById('info-gmax').innerText = val.includes("G-Max: Yes") ? "Yes" : "No";
+                document.getElementById('info-moves').innerText = val.match(/Moves: (.*)/)[1];
+            } catch(e) { alert("Format Error!"); }
         };
 
-        // Standard v8.0 Auction Logic below...
+        window.startAuction = () => {
+            const end = Date.now() + (parseInt(document.getElementById('adm-mins').value) * 60000);
+            set(auctionRef, {
+                name: document.getElementById('poke-name').innerText,
+                hp: document.getElementById('stat-hp').innerText,
+                atk: document.getElementById('stat-atk').innerText,
+                def: document.getElementById('stat-def').innerText,
+                spd: document.getElementById('stat-spd').innerText,
+                lvl: document.getElementById('info-lvl').innerText,
+                gmax: document.getElementById('info-gmax').innerText,
+                moves: document.getElementById('info-moves').innerText,
+                img: document.getElementById('adm-img').value || "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/dragon-egg.png",
+                currentBid: 0,
+                highestBidder: "None",
+                endTime: end,
+                status: "LIVE"
+            });
+        };
+
+        window.placeBid = () => {
+            const u = document.getElementById('userInput').value;
+            const b = parseInt(document.getElementById('bidInput').value);
+            onValue(auctionRef, (s) => {
+                const d = s.val();
+                if(d.status === "LIVE" && b > d.currentBid && u) {
+                    update(auctionRef, { currentBid: b, highestBidder: u });
+                }
+            }, { onlyOnce: true });
+        };
+
+        onValue(auctionRef, (snap) => {
+            const d = snap.val();
+            if(!d) return;
+            document.getElementById('status-tag').innerText = d.status;
+            document.getElementById('status-tag').className = d.status === "LIVE" ? "tag-live" : "tag-offline";
+            document.getElementById('poke-name').innerText = d.name;
+            document.getElementById('poke-img').src = d.img;
+            document.getElementById('stat-hp').innerText = d.hp;
+            document.getElementById('stat-atk').innerText = d.atk;
+            document.getElementById('stat-def').innerText = d.def;
+            document.getElementById('stat-spd').innerText = d.spd;
+            document.getElementById('info-lvl').innerText = d.lvl;
+            document.getElementById('info-gmax').innerText = d.gmax;
+            document.getElementById('info-moves').innerText = d.moves;
+            document.getElementById('display-price').innerText = d.currentBid.toLocaleString();
+            document.getElementById('display-user').innerText = d.highestBidder;
+            
+            clearInterval(timer);
+            if(d.status === "LIVE") {
+                timer = setInterval(() => {
+                    const diff = d.endTime - Date.now();
+                    if(diff <= 0) {
+                        clearInterval(timer);
+                        update(auctionRef, { status: "SOLD" });
+                    } else {
+                        const m = Math.floor(diff/60000);
+                        const s = Math.floor((diff%60000)/1000);
+                        document.getElementById('timer-display').innerText = `${m}:${s < 10 ? '0' : ''}${s}`;
+                    }
+                }, 1000);
+            } else {
+                document.getElementById('timer-display').innerText = "0:00";
+            }
+        });
     </script>
 </body>
 </html>
