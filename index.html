@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DreddBotz | Auction Center</title>
+    <title>DreddBotz | Master Panel</title>
     
     <style>
         :root {
@@ -11,174 +11,117 @@
             --dark-bg: #0a0a0a;
             --glass-bg: rgba(20, 20, 20, 0.98);
             --border-color: rgba(59, 130, 246, 0.4);
-            --alert-red: #ef4444;
         }
 
-        /* ANIMATIONS */
-        @keyframes blueFlash {
-            0% { text-shadow: 0 0 0px var(--primary-blue); transform: scale(1); }
-            50% { text-shadow: 0 0 30px var(--primary-blue); transform: scale(1.1); color: #fff; }
-            100% { text-shadow: 0 0 10px rgba(59, 130, 246, 0.3); transform: scale(1); }
-        }
-        
-        @keyframes timerPulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.1); }
-            100% { transform: scale(1); }
-        }
-
-        .flash-active { animation: blueFlash 0.6s ease-out; }
-        .timer-red { color: var(--alert-red) !important; animation: timerPulse 1s infinite; }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
-        
-        body { 
-            background: var(--dark-bg); 
-            color: white; 
-            display: flex; 
-            flex-direction: column; 
-            align-items: center; 
-            padding: 40px 20px;
-            min-height: 100vh;
-        }
-
+        /* FORCED VISIBILITY FOR TITLE */
         .main-title { 
-            font-size: 28px; 
+            display: block !important;
+            visibility: visible !important;
+            font-size: 32px; 
             font-weight: 900; 
-            margin-bottom: 25px; 
             color: var(--primary-blue); 
             text-transform: uppercase;
             font-style: italic;
+            text-align: center;
+            margin: 20px 0;
+            text-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
         }
 
-        .container {
-            background: var(--glass-bg);
-            border: 2px solid var(--border-color);
-            border-radius: 24px;
-            width: 100%;
-            max-width: 400px;
-            padding: 25px;
-            box-shadow: 0 15px 50px rgba(59, 130, 246, 0.15);
-        }
+        body { background: var(--dark-bg); color: white; font-family: 'Segoe UI', sans-serif; display: flex; flex-direction: column; align-items: center; padding-bottom: 50px; }
+        .container { background: var(--glass-bg); border: 2px solid var(--border-color); border-radius: 24px; width: 95%; max-width: 400px; padding: 25px; box-shadow: 0 15px 50px rgba(59, 130, 246, 0.15); }
 
-        .status-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .tag-waiting { background: #374151; color: white; font-size: 10px; font-weight: bold; padding: 4px 12px; border-radius: 99px; text-transform: uppercase; }
-        #timer-display { color: var(--primary-blue); font-family: monospace; font-size: 22px; font-weight: bold; }
-
-        .poke-display { text-align: center; margin-bottom: 20px; }
+        /* DRAGON EGG STYLING */
+        #egg-icon { width: 120px; height: 120px; margin: 0 auto; filter: drop-shadow(0 0 15px var(--primary-blue)); }
         
-        #egg-icon { width: 140px; height: 140px; margin: 0 auto; filter: drop-shadow(0 0 15px var(--primary-blue)); }
-        #poke-name { font-size: 24px; font-weight: 900; margin-top: 15px; font-style: italic; color: white; }
+        /* ADMIN PANEL STYLING */
+        .admin-gate { margin-top: 30px; width: 100%; max-width: 400px; border-top: 1px dashed #333; padding-top: 20px; }
+        .admin-box { background: #111; border: 1px solid #222; padding: 20px; border-radius: 15px; display: none; }
+        .admin-btn { background: #1f2937; color: #9ca3af; border: none; padding: 10px; border-radius: 8px; cursor: pointer; font-size: 12px; margin-bottom: 10px; }
         
-        .stat-grid { display: grid; grid-template-cols: 1fr 1fr; gap: 10px; margin: 20px 0; }
-        .stat-box { background: rgba(59, 130, 246, 0.08); padding: 12px; border-radius: 12px; text-align: center; border: 1px solid rgba(59, 130, 246, 0.2); }
-        .stat-label { display: block; font-size: 10px; color: #9ca3af; text-transform: uppercase; }
-        .stat-val { font-size: 17px; font-weight: bold; color: white; }
-
-        .bid-section { text-align: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; }
-        #display-price { font-size: 46px; font-weight: 900; color: var(--primary-blue); font-family: monospace; }
-        
-        input { width: 100%; background: #111; border: 1px solid #333; padding: 15px; border-radius: 12px; color: white; margin-top: 15px; text-align: center; outline: none; }
-        .btn-blue { width: 100%; background: var(--primary-blue); color: white; border: none; padding: 18px; border-radius: 14px; font-weight: 800; text-transform: uppercase; cursor: pointer; margin-top: 10px; }
+        input, button { width: 100%; padding: 12px; margin-top: 10px; border-radius: 10px; border: 1px solid #333; background: #000; color: white; }
+        .btn-blue { background: var(--primary-blue); border: none; font-weight: bold; cursor: pointer; }
     </style>
 </head>
 <body>
 
-    <div class="main-title">DreddBotz Auctions</div>
+    <h1 class="main-title">DREDDBOTZ AUCTIONS</h1>
 
     <div class="container">
-        <div class="status-bar">
-            <span id="status-tag" class="tag-waiting">Offline</span>
-            <div id="timer-display">--:--</div>
+        <div style="display: flex; justify-content: space-between; color: var(--primary-blue); font-weight: bold;">
+            <span>LIVE</span>
+            <span id="timer-display">00:00</span>
         </div>
 
-        <div class="poke-display">
-            <div id="egg-icon">
-                <svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M50 10C25 10 10 45 10 75C10 95 28 110 50 110C72 110 90 95 90 75C90 45 75 10 50 10Z" fill="#ffffff" stroke="#3b82f6" stroke-width="3"/>
-                    <g fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-opacity="0.6">
-                        <path d="M30 30 Q 35 25 40 30 M 60 30 Q 65 25 70 30"/>
-                        <path d="M25 45 Q 30 40 35 45 M 45 45 Q 50 40 55 45 M 65 45 Q 70 40 75 45"/>
-                        <path d="M20 60 Q 25 55 30 60 M 40 60 Q 45 55 50 60 M 60 60 Q 65 55 70 60 M 80 60 Q 85 55 90 60"/>
-                        <path d="M25 75 Q 30 70 35 75 M 45 75 Q 50 70 55 75 M 65 75 Q 70 70 75 75"/>
-                        <path d="M35 90 Q 40 85 45 90 M 55 90 Q 60 85 65 90"/>
-                    </g>
-                </svg>
-            </div>
-            <h2 id="poke-name">Awaiting Auction...</h2>
+        <div id="egg-icon">
+            <svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
+                <path d="M50 10C25 10 10 45 10 75C10 95 28 110 50 110C72 110 90 95 90 75C90 45 75 10 50 10Z" fill="#fff" stroke="#3b82f6" stroke-width="3"/>
+                <path d="M30 40 Q 50 20 70 40 M 20 70 Q 50 50 80 70" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-opacity="0.5"/>
+            </svg>
         </div>
 
-        <div class="stat-grid">
-            <div class="stat-box"><span class="stat-label">HP</span><span class="stat-val" id="stat-hp">--</span></div>
-            <div class="stat-box"><span class="stat-label">ATK</span><span class="stat-val" id="stat-atk">--</span></div>
-            <div class="stat-box"><span class="stat-label">DEF</span><span class="stat-val" id="stat-def">--</span></div>
-            <div class="stat-box"><span class="stat-label">SPD</span><span class="stat-val" id="stat-spd">--</span></div>
-        </div>
+        <h2 id="poke-name" style="text-align: center; font-style: italic; margin: 10px 0;">Loading Egg...</h2>
 
-        <div class="bid-section">
-            <div id="display-price">0</div>
-            <p style="font-size: 12px; color: #666;">Highest Bidder: <span id="display-user" style="color: var(--primary-blue)">None</span></p>
-        </div>
+        <div style="text-align: center; font-size: 40px; font-weight: 900; color: var(--primary-blue);" id="display-price">0</div>
+        <p style="text-align: center; font-size: 12px; color: #666;">Winner: <span id="display-user">---</span></p>
 
-        <input type="text" id="userInput" placeholder="WhatsApp Name">
-        <input type="number" id="bidInput" placeholder="Enter Bid (+1M)">
-        <button id="bid-button" class="btn-blue" onclick="placeBid()">PLACE BID</button>
+        <input type="text" id="userInput" placeholder="Your WhatsApp Name">
+        <input type="number" id="bidInput" placeholder="Bid Amount">
+        <button class="btn-blue" onclick="placeBid()">PLACE BID</button>
+    </div>
+
+    <div class="admin-gate">
+        <button class="admin-btn" onclick="document.getElementById('admin-controls').style.display='block'">Open Admin Panel</button>
+        <div id="admin-controls" class="admin-box">
+            <h3 style="color: var(--primary-blue); font-style: italic;">ADMIN CONTROLS</h3>
+            <input type="text" id="admin-name" placeholder="Dragon Name (e.g. Zekrom)">
+            <input type="number" id="admin-price" placeholder="Starting Price">
+            <input type="number" id="admin-time" placeholder="Minutes">
+            <button class="btn-blue" onclick="startAuction()">START NEW AUCTION</button>
+            <button onclick="document.getElementById('admin-controls').style.display='none'" style="background: transparent; border: none; color: red; margin-top: 10px; cursor: pointer;">Close</button>
+        </div>
     </div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getDatabase, ref, onValue, set, runTransaction } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+        import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
-        // VERIFIED CREDENTIALS FROM SCREENSHOT
+        // YOUR NEW CREDENTIALS
         const firebaseConfig = {
             apiKey: "AIzaSyDlWLuabs0mV8MFHZpMHdSx9mJDbbaQLV0",
             authDomain: "dreddbotz-auctions-87f4c.firebaseapp.com",
             projectId: "dreddbotz-auctions-87f4c",
-            storageBucket: "dreddbotz-auctions-87f4c.firebasestorage.app",
-            messagingSenderId: "549097770479",
-            appId: "1:549097770479:web:f74ee99fe361de431cba1a",
-            measurementId: "G-PDSG754TY4"
+            databaseURL: "https://dreddbotz-auctions-87f4c-default-rtdb.firebaseio.com",
+            appId: "1:549097770479:web:f74ee99fe361de431cba1a"
         };
 
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
         const auctionRef = ref(db, 'currentAuction');
 
-        // Logic for Blue Flash and Timer Pulse
-        function triggerFlash() {
-            const price = document.getElementById('display-price');
-            price.classList.remove('flash-active');
-            void price.offsetWidth;
-            price.classList.add('flash-active');
-        }
+        // START AUCTION FUNCTION (ADMIN ONLY)
+        window.startAuction = function() {
+            const name = document.getElementById('admin-name').value;
+            const price = parseInt(document.getElementById('admin-price').value);
+            if(!name || !price) return alert("Fill admin fields!");
 
-        onValue(auctionRef, (snapshot) => {
-            const data = snapshot.val();
-            if (data) {
+            set(auctionRef, {
+                name: name,
+                price: price,
+                user: "System",
+                hp: 100, atk: 100, def: 100, spd: 100 // Default Stats
+            });
+            alert("Auction Started!");
+        };
+
+        // SYNC DATA
+        onValue(auctionRef, (snap) => {
+            const data = snap.val();
+            if(data) {
+                document.getElementById('poke-name').innerText = data.name;
                 document.getElementById('display-price').innerText = data.price.toLocaleString();
-                document.getElementById('display-user').innerText = data.user || "None";
-                document.getElementById('poke-name').innerText = data.name || "Awaiting...";
-                document.getElementById('stat-hp').innerText = data.hp || "--";
-                document.getElementById('stat-atk').innerText = data.atk || "--";
-                document.getElementById('stat-def').innerText = data.def || "--";
-                document.getElementById('stat-spd').innerText = data.spd || "--";
-                triggerFlash();
+                document.getElementById('display-user').innerText = data.user;
             }
         });
-
-        window.placeBid = function() {
-            const name = document.getElementById('userInput').value;
-            const bid = parseInt(document.getElementById('bidInput').value);
-            if (!name || isNaN(bid)) return alert("Please fill all fields!");
-
-            runTransaction(auctionRef, (current) => {
-                if (current && bid > current.price) {
-                    current.price = bid;
-                    current.user = name;
-                }
-                return current;
-            });
-        };
     </script>
 </body>
 </html>
