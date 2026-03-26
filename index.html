@@ -46,7 +46,10 @@
         .bid-btn { width: 100%; background: linear-gradient(135deg, #25D366 0%, #128C7E 100%); color: white; border: none; padding: 15px; border-radius: 15px; font-weight: 900; text-transform: uppercase; cursor: pointer; margin-bottom: 10px; }
         .bin-btn { width: 100%; background: linear-gradient(135deg, #facc15 0%, #ca8a04 100%); color: #000; border: none; padding: 12px; border-radius: 15px; font-weight: 900; text-transform: uppercase; cursor: pointer; display: none; margin-top: 5px; }
         
+        /* RESULT OVERLAYS */
         .winner-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 5000; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+        .lose-title { color: #f87171 !important; }
+        .lose-border { border: 2px solid #f87171 !important; }
         .confetti { position: fixed; width: 10px; height: 10px; z-index: 6000; top: -10px; animation: fall linear forwards; }
         @keyframes fall { to { transform: translateY(105vh) rotate(360deg); } }
 
@@ -58,12 +61,13 @@
 
     <audio id="bid-sound" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3" preload="auto"></audio>
     <audio id="win-sound" src="https://assets.mixkit.co/active_storage/sfx/2004/2004-preview.mp3" preload="auto"></audio>
+    <audio id="lose-sound" src="https://assets.mixkit.co/active_storage/sfx/2001/2001-preview.mp3" preload="auto"></audio>
 
     <div id="winner-modal" class="winner-overlay">
-        <div class="glass" style="text-align: center; border: 2px solid #facc15;">
-            <h2 id="win-title" style="color: #facc15; font-size: 32px;">SOLD!</h2>
+        <div id="modal-glass" class="glass" style="text-align: center;">
+            <h2 id="win-title" style="font-size: 32px;">SOLD!</h2>
             <h3 id="winner-name" style="font-size: 22px; margin: 15px 0;">---</h3>
-            <p style="font-size: 13px; background: rgba(250,204,21,0.1); padding: 10px; border-radius: 10px;">Send a screenshot to <strong>Whizzy</strong>!</p>
+            <p id="win-instruction" style="font-size: 13px; padding: 10px; border-radius: 10px;">Send a screenshot to <strong>Whizzy</strong>!</p>
             <button onclick="forceCloseWinner()" class="bid-btn" style="margin-top: 15px; background: white; color: black;">CLOSE & RESET</button>
         </div>
     </div>
@@ -206,9 +210,10 @@
 
         window.forceCloseWinner = async function() {
             document.getElementById('winner-modal').style.display = 'none';
-            const fanfare = document.getElementById('win-sound');
-            fanfare.pause();
-            fanfare.currentTime = 0;
+            document.getElementById('win-sound').pause();
+            document.getElementById('lose-sound').pause();
+            document.getElementById('win-sound').currentTime = 0;
+            document.getElementById('lose-sound').currentTime = 0;
 
             document.getElementById('poke-name').innerText = "Next Auction Coming Soon...";
             document.getElementById('poke-img').src = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/dragon-egg.png";
@@ -250,14 +255,33 @@
         function handleEnd(winner, isBin = false) {
             if (globalAuctionEnded) return;
             globalAuctionEnded = true;
+
+            const myName = document.getElementById('userInput').value.trim().toLowerCase();
             const finalPrice = document.getElementById('display-price').innerText;
-            const fanfare = document.getElementById('win-sound');
-            fanfare.volume = 1.0;
-            fanfare.play().catch(()=>{});
+            const modal = document.getElementById('winner-modal');
+            const modalGlass = document.getElementById('modal-glass');
+            const winTitle = document.getElementById('win-title');
+            const instruction = document.getElementById('win-instruction');
+
+            if (myName !== "" && myName === winner.toLowerCase()) {
+                document.getElementById('win-sound').play().catch(()=>{});
+                winTitle.innerText = isBin ? "INSTANT WIN!" : "YOU WON!";
+                winTitle.classList.remove('lose-title');
+                modalGlass.classList.remove('lose-border');
+                instruction.style.background = "rgba(250,204,21,0.1)";
+                instruction.innerHTML = "Congrats! Send a screenshot to <strong>Whizzy</strong>!";
+                spawnConfetti();
+            } else {
+                document.getElementById('lose-sound').play().catch(()=>{});
+                winTitle.innerText = "OUTBID!";
+                winTitle.classList.add('lose-title');
+                modalGlass.classList.add('lose-border');
+                instruction.style.background = "rgba(248,113,113,0.1)";
+                instruction.innerHTML = `Sold to <strong>${winner}</strong> for $${finalPrice}.<br>Try again next time!`;
+            }
+
             document.getElementById('winner-name').innerHTML = `${winner}<br><span style="color:#facc15; font-size:18px;">Price: $${finalPrice}</span>`;
-            document.getElementById('win-title').innerText = isBin ? "INSTANT WIN!" : "AUCTION ENDED!";
-            document.getElementById('winner-modal').style.display = 'flex';
-            spawnConfetti();
+            modal.style.display = 'flex';
         }
 
         function spawnConfetti() {
