@@ -5,14 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DreddBotz | Pro Auction</title>
     
-    <link rel="icon" type="image/png" href="logo.png">
-    <link rel="apple-touch-icon" href="logo.png">
-    <meta property="og:title" content="DreddBotz Auctions">
-    <meta property="og:image" content="logo.png">
-
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
-        body { background: #0f0c29; background: linear-gradient(to bottom, #1a1a2e, #16213e, #0f0c29); color: white; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 20px; padding-bottom: 60px; overflow-x: hidden; }
+        body { background: #0f0c29; background: linear-gradient(to bottom, #1a1a2e, #16213e, #0f0c29); color: white; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 20px; padding-bottom: 80px; overflow-x: hidden; }
         .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 24px; padding: 24px; width: 100%; max-width: 450px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); margin-bottom: 20px; position: relative; z-index: 10; }
         h1 { text-align: center; font-size: 26px; font-weight: 900; text-transform: uppercase; font-style: italic; background: linear-gradient(to right, #4ade80, #059669); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 20px; }
         
@@ -46,14 +41,13 @@
         .bid-btn { width: 100%; background: linear-gradient(135deg, #25D366 0%, #128C7E 100%); color: white; border: none; padding: 15px; border-radius: 15px; font-weight: 900; text-transform: uppercase; cursor: pointer; margin-bottom: 10px; }
         .bin-btn { width: 100%; background: linear-gradient(135deg, #facc15 0%, #ca8a04 100%); color: #000; border: none; padding: 12px; border-radius: 15px; font-weight: 900; text-transform: uppercase; cursor: pointer; display: none; margin-top: 5px; }
         
-        /* RESULT OVERLAYS */
         .winner-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 5000; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
         .lose-title { color: #f87171 !important; }
         .lose-border { border: 2px solid #f87171 !important; }
         .confetti { position: fixed; width: 10px; height: 10px; z-index: 6000; top: -10px; animation: fall linear forwards; }
         @keyframes fall { to { transform: translateY(105vh) rotate(360deg); } }
 
-        #admin-controls { display: none; margin-top: 20px; border: 1px solid #4ade80; }
+        #admin-controls { display: none; margin-top: 20px; }
         .secret-trigger { position: fixed; bottom: 5px; left: 50%; transform: translateX(-50%); z-index: 10001; color: rgba(255,255,255,0.15); font-size: 10px; cursor: pointer; padding: 10px; }
     </style>
 </head>
@@ -67,7 +61,7 @@
         <div id="modal-glass" class="glass" style="text-align: center;">
             <h2 id="win-title" style="font-size: 32px;">SOLD!</h2>
             <h3 id="winner-name" style="font-size: 22px; margin: 15px 0;">---</h3>
-            <p id="win-instruction" style="font-size: 13px; padding: 10px; border-radius: 10px;">Send a screenshot to <strong>Whizzy</strong>!</p>
+            <p id="win-instruction" style="font-size: 13px; padding: 10px; border-radius: 10px;"></p>
             <button onclick="forceCloseWinner()" class="bid-btn" style="margin-top: 15px; background: white; color: black;">CLOSE & RESET</button>
         </div>
     </div>
@@ -82,7 +76,7 @@
 
         <div class="poke-display">
             <img id="poke-img" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/dragon-egg.png">
-            <h2 id="poke-name">Next Auction Coming Soon...</h2>
+            <h2 id="poke-name">Next Auction Soon...</h2>
             
             <div class="main-stats">
                 <div class="stat-box">HP<span class="stat-val" id="stat-hp">--</span></div>
@@ -138,17 +132,17 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getDatabase, ref, onValue, set, push, query, limitToLast, remove } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+        import { getDatabase, ref, onValue, set, push, query, limitToLast, remove, update } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDlWLuabs0mV8MFHZpMHdSx9mJDbbaQLV0",
-  authDomain: "dreddbotz-auctions-87f4c.firebaseapp.com",
-  databaseURL: "https://dreddbotz-auctions-87f4c-default-rtdb.firebaseio.com",
-  projectId: "dreddbotz-auctions-87f4c",
-  storageBucket: "dreddbotz-auctions-87f4c.firebasestorage.app",
-  messagingSenderId: "549097770479",
-  appId: "1:549097770479:web:f74ee99fe361de431cba1a",
-  measurementId: "G-PDSG754TY4"
+            authDomain: "dreddbotz-auctions-87f4c.firebaseapp.com",
+            databaseURL: "https://dreddbotz-auctions-87f4c-default-rtdb.firebaseio.com",
+            projectId: "dreddbotz-auctions-87f4c",
+            storageBucket: "dreddbotz-auctions-87f4c.firebasestorage.app",
+            messagingSenderId: "549097770479",
+            appId: "1:549097770479:web:f74ee99fe361de431cba1a",
+            measurementId: "G-PDSG754TY4"
         };
 
         const app = initializeApp(firebaseConfig);
@@ -156,13 +150,21 @@
         const auctionRef = ref(db, 'currentAuction');
         const historyRef = ref(db, 'bidHistory');
 
-        let firstLoad = true;
-        let lastPrice = 0;
         let globalAuctionEnded = false;
+        let lastPrice = 0;
+
+        window.onload = () => {
+            const saved = localStorage.getItem('auctionResult');
+            if (saved) {
+                const d = JSON.parse(saved);
+                showEndScreen(d.winner, d.price, d.isBin);
+            }
+        };
 
         onValue(auctionRef, (snap) => {
             const data = snap.val();
             if (data && !data.isSold) {
+                localStorage.removeItem('auctionResult');
                 globalAuctionEnded = false;
                 document.getElementById('winner-modal').style.display = 'none';
                 document.getElementById('poke-name').innerText = data.name;
@@ -179,29 +181,25 @@
                 document.getElementById('status-tag').className = "tag tag-live";
                 document.getElementById('status-tag').innerText = "LIVE";
                 document.getElementById('bid-button').disabled = false;
+                
+                const binBtn = document.getElementById('bin-button');
                 if (data.binPrice > 0) {
-                    const binBtn = document.getElementById('bin-button');
                     binBtn.style.display = 'block';
                     binBtn.innerText = `Buy It Now: $${data.binPrice.toLocaleString()}`;
-                }
-                if (!firstLoad && data.currentBid > lastPrice) {
-                    document.getElementById('bid-sound').play().catch(()=>{});
-                }
+                } else { binBtn.style.display = 'none'; }
+
+                if (data.currentBid > lastPrice) { document.getElementById('bid-sound').play().catch(()=>{}); }
                 lastPrice = data.currentBid;
-                firstLoad = false;
                 startTimer(data.endTime);
             } else if (data && data.isSold) {
-                handleEnd(data.highestBidder, true);
+                handleEnd(data.highestBidder, data.currentBid === data.binPrice && data.binPrice > 0);
             }
         });
 
-        onValue(query(historyRef, limitToLast(5)), (snap) => {
+        onValue(query(historyRef, limitToLast(8)), (snap) => {
             const rows = document.getElementById('bid-history-rows');
             const data = snap.val();
-            if (!data) {
-                rows.innerHTML = "<tr><td colspan='2' style='text-align:center; color:#6b7280;'>Waiting for first bid...</td></tr>";
-                return;
-            }
+            if (!data) { rows.innerHTML = "<tr><td colspan='2' style='text-align:center;'>Waiting...</td></tr>"; return; }
             rows.innerHTML = "";
             Object.values(data).reverse().forEach((bid, i) => {
                 const tr = `<tr class="${i===0?'top-bidder':''}"><td>${bid.user}</td><td>$${bid.amount.toLocaleString()}</td></tr>`;
@@ -209,24 +207,57 @@
             });
         });
 
+        function handleEnd(winner, isBin) {
+            if (globalAuctionEnded) return;
+            globalAuctionEnded = true;
+            const price = document.getElementById('display-price').innerText;
+            localStorage.setItem('auctionResult', JSON.stringify({ winner, price, isBin }));
+            showEndScreen(winner, price, isBin);
+        }
+
+        function showEndScreen(winner, price, isBin) {
+            const modal = document.getElementById('winner-modal');
+            const winTitle = document.getElementById('win-title');
+            const instruction = document.getElementById('win-instruction');
+            const modalGlass = document.getElementById('modal-glass');
+            const myName = document.getElementById('userInput').value.trim().toLowerCase();
+
+            modal.style.display = 'flex';
+            document.getElementById('winner-name').innerHTML = `${winner}<br><span style="color:#facc15;">$${price}</span>`;
+
+            if (myName !== "" && myName === winner.toLowerCase()) {
+                document.getElementById('win-sound').play().catch(()=>{});
+                winTitle.innerText = isBin ? "⚡ INSTANT BUYOUT!" : "🏆 CHAMPION!";
+                winTitle.style.color = "#4ade80";
+                instruction.innerHTML = "Screenshot this and DM **Whizzy** now!";
+                instruction.style.background = "rgba(74, 222, 128, 0.1)";
+                spawnConfetti();
+            } else {
+                document.getElementById('lose-sound').play().catch(()=>{});
+                winTitle.innerText = "❌ SOLD OUT!";
+                winTitle.classList.add('lose-title');
+                modalGlass.classList.add('lose-border');
+                instruction.innerHTML = `Sold to **${winner}**. Better luck next time!`;
+                instruction.style.background = "rgba(248, 113, 113, 0.1)";
+            }
+        }
+
         window.forceCloseWinner = async function() {
+            localStorage.removeItem('auctionResult');
             document.getElementById('winner-modal').style.display = 'none';
             document.getElementById('win-sound').pause();
             document.getElementById('lose-sound').pause();
-            document.getElementById('win-sound').currentTime = 0;
-            document.getElementById('lose-sound').currentTime = 0;
+            globalAuctionEnded = false;
+        };
 
-            document.getElementById('poke-name').innerText = "Next Auction Coming Soon...";
-            document.getElementById('poke-img').src = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/dragon-egg.png";
-            document.getElementById('display-price').innerText = "0";
-            document.getElementById('display-user').innerText = "None";
-            document.getElementById('timer-display').innerText = "--:--";
-            document.getElementById('status-tag').innerText = "Offline";
-            document.getElementById('status-tag').className = "tag tag-waiting";
-            document.getElementById('bid-history-rows').innerHTML = ""; 
-            
-            await remove(historyRef);
-            globalAuctionEnded = false; 
+        window.toggleAdmin = function() {
+            const key = prompt("Enter 𝐃𝐑𝐄𝐃𝐃𝐁𝐎𝐓𝐙 Key:");
+            if (key === "dredd123") {
+                const admin = document.getElementById('admin-controls');
+                admin.style.display = 'block';
+                admin.scrollIntoView({ behavior: 'smooth' });
+                setTimeout(() => document.getElementById('magic-paste').focus(), 600);
+            }
         };
 
         window.placeBid = function() {
@@ -236,7 +267,7 @@
             onValue(auctionRef, (snap) => {
                 const data = snap.val();
                 if (data && amount >= data.currentBid + 1000000) {
-                    set(auctionRef, { ...data, currentBid: amount, highestBidder: user });
+                    update(auctionRef, { currentBid: amount, highestBidder: user });
                     push(historyRef, { user, amount });
                     document.getElementById('bidInput').value = "";
                 } else { alert("Min increase is 1M!"); }
@@ -247,70 +278,23 @@
             const user = document.getElementById('userInput').value;
             if (!user) return alert("Enter WhatsApp name!");
             onValue(auctionRef, (snap) => {
-                const data = snap.val();
-                set(auctionRef, { ...data, currentBid: data.binPrice, highestBidder: user, isSold: true });
-                push(historyRef, { user, amount: data.binPrice });
+                const d = snap.val();
+                set(auctionRef, { ...d, currentBid: d.binPrice, highestBidder: user, isSold: true });
+                push(historyRef, { user, amount: d.binPrice });
             }, { onlyOnce: true });
         };
 
-        function handleEnd(winner, isBin = false) {
-            if (globalAuctionEnded) return;
-            globalAuctionEnded = true;
-
-            const myName = document.getElementById('userInput').value.trim().toLowerCase();
-            const finalPrice = document.getElementById('display-price').innerText;
-            const modal = document.getElementById('winner-modal');
-            const modalGlass = document.getElementById('modal-glass');
-            const winTitle = document.getElementById('win-title');
-            const instruction = document.getElementById('win-instruction');
-
-            if (myName !== "" && myName === winner.toLowerCase()) {
-                document.getElementById('win-sound').play().catch(()=>{});
-                winTitle.innerText = isBin ? "INSTANT WIN!" : "YOU WON!";
-                winTitle.classList.remove('lose-title');
-                modalGlass.classList.remove('lose-border');
-                instruction.style.background = "rgba(250,204,21,0.1)";
-                instruction.innerHTML = "Congrats! Send a screenshot to <strong>Whizzy</strong>!";
-                spawnConfetti();
-            } else {
-                document.getElementById('lose-sound').play().catch(()=>{});
-                winTitle.innerText = "OUTBID!";
-                winTitle.classList.add('lose-title');
-                modalGlass.classList.add('lose-border');
-                instruction.style.background = "rgba(248,113,113,0.1)";
-                instruction.innerHTML = `Sold to <strong>${winner}</strong> for $${finalPrice}.<br>Try again next time!`;
-            }
-
-            document.getElementById('winner-name').innerHTML = `${winner}<br><span style="color:#facc15; font-size:18px;">Price: $${finalPrice}</span>`;
-            modal.style.display = 'flex';
-        }
-
-        function spawnConfetti() {
-            const container = document.getElementById('winner-modal');
-            for (let i = 0; i < 80; i++) {
-                const conf = document.createElement('div');
-                conf.className = 'confetti';
-                conf.style.left = Math.random() * 100 + 'vw';
-                conf.style.backgroundColor = ['#facc15', '#4ade80', '#3b82f6', '#f87171', '#ffffff'][Math.floor(Math.random()*5)];
-                conf.style.animationDuration = (Math.random()*3+2)+'s';
-                container.appendChild(conf);
-                setTimeout(() => conf.remove(), 5000);
-            }
-        }
-
-        window.toggleAdmin = function() {
-            const key = prompt("Enter 𝐃𝐑𝐄𝐃𝐃𝐁𝐎𝐓𝐙 Key:");
-            if (key === "dredd123") document.getElementById('admin-controls').style.display = 'block';
-        };
-
         function startTimer(endTime) {
-            const timer = setInterval(() => {
-                if (globalAuctionEnded) { clearInterval(timer); return; }
+            const t = setInterval(() => {
+                if (globalAuctionEnded) { clearInterval(t); return; }
                 const diff = endTime - Date.now();
-                if (diff < 0) { clearInterval(timer); handleEnd(document.getElementById('display-user').innerText); return; }
-                const mins = Math.floor(diff / 60000);
-                const secs = Math.floor((diff % 60000) / 1000);
-                document.getElementById('timer-display').innerText = `${mins}:${secs.toString().padStart(2, '0')}`;
+                if (diff < 0) { 
+                    clearInterval(t); 
+                    update(auctionRef, { isSold: true }); 
+                    return; 
+                }
+                const m = Math.floor(diff/60000), s = Math.floor((diff%60000)/1000);
+                document.getElementById('timer-display').innerText = `${m}:${s.toString().padStart(2, '0')}`;
             }, 1000);
         }
 
@@ -329,9 +313,7 @@
             const search = document.getElementById('poke-search').value.toLowerCase();
             const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${search}`);
             const data = await res.json();
-            
             await remove(historyRef);
-
             set(auctionRef, {
                 name: data.name.toUpperCase(),
                 img: data.sprites.other['official-artwork'].front_default,
@@ -348,9 +330,21 @@
                 isSold: false,
                 endTime: Date.now() + (parseInt(document.getElementById('new-duration').value) * 60000)
             });
-
             document.getElementById('admin-controls').style.display = 'none';
         };
+
+        function spawnConfetti() {
+            const container = document.getElementById('winner-modal');
+            for (let i = 0; i < 80; i++) {
+                const conf = document.createElement('div');
+                conf.className = 'confetti';
+                conf.style.left = Math.random() * 100 + 'vw';
+                conf.style.backgroundColor = ['#facc15', '#4ade80', '#3b82f6', '#f87171'][Math.floor(Math.random()*5)];
+                conf.style.animationDuration = (Math.random()*3+2)+'s';
+                container.appendChild(conf);
+                setTimeout(() => conf.remove(), 5000);
+            }
+        }
     </script>
 </body>
 </html>
