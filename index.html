@@ -201,7 +201,6 @@
                 binBtn.innerText = "Buy It Now: $" + data.binPrice.toLocaleString();
             } else { binBtn.style.display = "none"; }
 
-            // Announcement logic
             if (!data.highestBidder || data.highestBidder === "Open" || data.highestBidder === "None") {
                 announcement.style.display = "block";
             } else {
@@ -253,11 +252,25 @@
         showEndScreen(winner, price, isBin);
     }
 
-    function showEndScreen(winner, price, isBin) {
+    // UPDATED SHOWENDSCREEN
+    window.showEndScreen = function(winner, price, isBin) {
         const modal = document.getElementById('winner-modal');
         const winTitle = document.getElementById('win-title');
         const instruction = document.getElementById('win-instruction');
         const myName = document.getElementById('userInput').value.trim().toLowerCase();
+
+        // Handle no bids case
+        if (!winner || winner.toLowerCase() === "open" || price === 0 || price === "0") {
+            modal.style.display = 'flex';
+            winTitle.innerText = "⚠️ NO BIDS!";
+            winTitle.style.color = "#f87171";
+            document.getElementById('winner-name').innerHTML = "Be the first to bid!";
+            instruction.innerHTML = "Enter your bid now to win this auction!";
+            instruction.style.background = "rgba(248, 113, 113, 0.1)";
+            return;
+        }
+
+        // Regular end screen
         modal.style.display = 'flex';
         document.getElementById('winner-name').innerHTML = `${winner}<br><span style="color:#facc15;">$${price}</span>`;
         
@@ -266,14 +279,16 @@
             winTitle.innerText = isBin ? "⚡ INSTANT BUYOUT!" : "🏆 CHAMPION!";
             winTitle.style.color = "#4ade80";
             instruction.innerHTML = "Screenshot this and DM **Whizzy** now!";
+            instruction.style.background = "rgba(74, 222, 128, 0.1)";
             spawnConfetti();
         } else {
             document.getElementById('lose-sound').play().catch(()=>{});
             winTitle.innerText = "❌ SOLD OUT!";
             winTitle.classList.add('lose-title');
             instruction.innerHTML = `Sold to **${winner}**. Better luck next time!`;
+            instruction.style.background = "rgba(248, 113, 113, 0.1)";
         }
-    }
+    };
 
     window.forceCloseWinner = function() {
         document.getElementById('winner-modal').style.display = 'none';
