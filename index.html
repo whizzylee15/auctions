@@ -13,10 +13,7 @@
         #top-logo-container { height: 110px; display: flex; align-items: center; justify-content: center; width: 100%; transition: 0.5s ease; }
         .site-logo { width: 120px; height: 120px; object-fit: contain; border-radius: 50%; transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
         
-        /* Pulse for Offline State (Main Card) */
         .logo-pulse-offline { animation: pulse-offline 3s infinite ease-in-out; filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.1)); }
-        
-        /* Pulse for Live State (Top) */
         .logo-live { filter: drop-shadow(0 0 15px rgba(74, 222, 128, 0.6)); animation: pulse-green 2s infinite; width: 100px; height: 100px; }
 
         @keyframes pulse-offline {
@@ -62,23 +59,12 @@
         
         textarea, input { width: 100%; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); padding: 12px; border-radius: 12px; color: white; margin-bottom: 10px; outline: none; font-size: 13px; }
         .bid-btn { width: 100%; background: linear-gradient(135deg, #25D366 0%, #128C7E 100%); color: white; border: none; padding: 15px; border-radius: 15px; font-weight: 900; text-transform: uppercase; cursor: pointer; margin-bottom: 10px; }
-        .bin-btn { width: 100%; background: linear-gradient(135deg, #facc15 0%, #ca8a04 100%); color: #000; border: none; padding: 12px; border-radius: 15px; font-weight: 900; text-transform: uppercase; cursor: pointer; display: none; margin-top: 5px; }
         
-        .winner-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 5000; flex-direction: column; align-items: center; justify-content: center; }
         .secret-trigger { margin-top: 40px; color: rgba(255,255,255,0.1); font-size: 10px; cursor: pointer; text-align: center; width: 100%; }
         #admin-controls { display: none; margin-top: 20px; }
     </style>
 </head>
 <body>
-
-    <div id="winner-modal" class="winner-overlay">
-        <div class="glass" style="text-align: center;">
-            <h2 id="win-title" style="font-size: 32px;">SOLD!</h2>
-            <h3 id="winner-name" style="font-size: 22px; margin: 15px 0;">---</h3>
-            <p id="win-instruction" style="font-size: 13px; padding: 10px; border-radius: 10px;"></p>
-            <button onclick="forceCloseWinner()" class="bid-btn" style="margin-top: 15px; background: white; color: black;">CLOSE & RESET</button>
-        </div>
-    </div>
 
     <div id="top-logo-container"></div>
     <h1>DreddBotz Auctions</h1>
@@ -123,7 +109,6 @@
             <input type="text" id="userInput" placeholder="WhatsApp Name">
             <input type="number" id="bidInput" placeholder="Enter New Bid">
             <button id="bid-button" onclick="placeBid()" disabled class="bid-btn">Place Bid</button>
-            <button id="bin-button" onclick="buyItNow()" class="bin-btn">Buy It Now</button>
         </div>
     </div>
 
@@ -217,15 +202,39 @@
         }
     });
 
+    window.toggleAdmin = function() {
+        if (prompt("Key:") === "dredd123") {
+            const adminPanel = document.getElementById('admin-controls');
+            adminPanel.style.display = 'block';
+            adminPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    };
+
     window.parseBotMessage = function() {
-        const text = document.getElementById('magic-paste').value;
-        const nameMatch = text.split('\n')[0].replace(/[^a-zA-Z]/g, "").trim();
-        if(nameMatch) document.getElementById('poke-search').value = nameMatch;
-        const regex = { lvl: /🏹 \*Level:\* (.*)/, hp: /🔋 \*HP:\* (.*)/, spd: /⚡ \*Speed:\* (.*)/, def: /🛡 \*Defense:\* (.*)/, atk: /⚔️ \*Attack:\* (.*)/, gmax: /🟨 \*Gigantamax Factor:\* (.*)/, moves: /♟️ \*Moves:\* (.*)/ };
+        const magicBox = document.getElementById('magic-paste');
+        const text = magicBox.value;
+        
+        // Grab Name from the emoji line
+        const nameMatch = text.match(/🎴 \*Name:\* (.*)/);
+        if(nameMatch) document.getElementById('poke-search').value = nameMatch[1].trim();
+        
+        const regex = { 
+            lvl: /🏹 \*Level:\* (.*)/, 
+            hp: /🔋 \*HP:\* (.*?) \//, // Only grab the first number (current HP)
+            spd: /⚡ \*Speed:\* (.*?) \//, 
+            def: /🛡 \*Defense:\* (.*?) \//, 
+            atk: /⚔️ \*Attack:\* (.*?) \//, 
+            gmax: /🟨 \*Gigantamax Factor:\* (.*)/, 
+            moves: /♟️ \*Moves:\* (.*)/ 
+        };
+
         for (let key in regex) { 
             const match = text.match(regex[key]); 
             if (match) document.getElementById('new-' + key).value = match[1].trim(); 
         }
+
+        // Clear the text area after auto-filling
+        magicBox.value = "";
     };
 
     window.updateAuction = async function() {
@@ -234,7 +243,7 @@
         const data = await res.json();
         await remove(historyRef);
         set(auctionRef, {
-            name: data.name.toUpperCase(),
+            name: document.getElementById('poke-search').value.toUpperCase(),
             img: data.sprites.other['official-artwork'].front_default,
             hp: document.getElementById('new-hp').value,
             atk: document.getElementById('new-atk').value,
@@ -250,7 +259,6 @@
     };
 
     window.resetEverything = function() { if(confirm("Close & Reset Auction?")) { remove(auctionRef); remove(historyRef); } };
-    window.toggleAdmin = function() { if(prompt("Key:") === "dredd123") document.getElementById('admin-controls').style.display = 'block'; };
 
     function startTimer(endTime) {
         const t = setInterval(() => {
