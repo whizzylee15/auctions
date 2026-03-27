@@ -186,12 +186,27 @@
             document.getElementById('status-tag').innerText = "OFFLINE";
             document.getElementById('poke-name').innerText = "Next Auction Soon...";
             document.getElementById('bid-button').disabled = true;
+            document.getElementById('display-price').innerText = "0";
+            document.getElementById('display-user').innerText = "None";
+            document.getElementById('timer-display').innerText = "--:--";
+            // Clear stats
+            ['hp','atk','def','spd'].forEach(s => document.getElementById('stat-'+s).innerText = "--");
+            document.getElementById('info-lvl').innerText = "--";
+            document.getElementById('info-gmax').innerText = "--";
+            document.getElementById('info-moves').innerText = "Waiting for admin...";
         }
     });
 
     onValue(query(historyRef, limitToLast(10)), snap => {
         const data = snap.val();
-        leaderboardEl.innerHTML = data ? "" : "<li>Awaiting auction...</li>";
+        const isLive = document.getElementById('status-tag').innerText === "LIVE";
+        
+        if (!isLive) {
+            leaderboardEl.innerHTML = "<li style='justify-content: center;'>Awaiting next auction...</li>";
+            return;
+        }
+
+        leaderboardEl.innerHTML = data ? "" : "<li>No bids yet...</li>";
         if (data) {
             Object.values(data).sort((a,b) => b.amount - a.amount).forEach((bid, i) => {
                 const li = document.createElement("li");
@@ -213,27 +228,13 @@
     window.parseBotMessage = function() {
         const magicBox = document.getElementById('magic-paste');
         const text = magicBox.value;
-        
-        // Grab Name from the emoji line
         const nameMatch = text.match(/🎴 \*Name:\* (.*)/);
         if(nameMatch) document.getElementById('poke-search').value = nameMatch[1].trim();
-        
-        const regex = { 
-            lvl: /🏹 \*Level:\* (.*)/, 
-            hp: /🔋 \*HP:\* (.*?) \//, // Only grab the first number (current HP)
-            spd: /⚡ \*Speed:\* (.*?) \//, 
-            def: /🛡 \*Defense:\* (.*?) \//, 
-            atk: /⚔️ \*Attack:\* (.*?) \//, 
-            gmax: /🟨 \*Gigantamax Factor:\* (.*)/, 
-            moves: /♟️ \*Moves:\* (.*)/ 
-        };
-
+        const regex = { lvl: /🏹 \*Level:\* (.*)/, hp: /🔋 \*HP:\* (.*?) \//, spd: /⚡ \*Speed:\* (.*?) \//, def: /🛡 \*Defense:\* (.*?) \//, atk: /⚔️ \*Attack:\* (.*?) \//, gmax: /🟨 \*Gigantamax Factor:\* (.*)/, moves: /♟️ \*Moves:\* (.*)/ };
         for (let key in regex) { 
             const match = text.match(regex[key]); 
             if (match) document.getElementById('new-' + key).value = match[1].trim(); 
         }
-
-        // Clear the text area after auto-filling
         magicBox.value = "";
     };
 
