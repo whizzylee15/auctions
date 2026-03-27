@@ -4,11 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DreddBotz | Pro Auction</title>
-    <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png">
+    
+    <link rel="icon" type="image/png" href="image_5d87fc.png?v=3">
     
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
         body { background: #0f0c29; background: linear-gradient(to bottom, #1a1a2e, #16213e, #0f0c29); color: white; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 20px; overflow-x: hidden; }
+        
+        /* LOGO STYLING */
+        .site-logo { width: 80px; height: 80px; margin-bottom: 10px; filter: drop-shadow(0 0 10px rgba(74, 222, 128, 0.3)); }
+
         .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 24px; padding: 24px; width: 100%; max-width: 450px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); margin-bottom: 20px; position: relative; z-index: 10; }
         h1 { text-align: center; font-size: 26px; font-weight: 900; text-transform: uppercase; font-style: italic; background: linear-gradient(to right, #4ade80, #059669); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 20px; }
         
@@ -48,7 +53,6 @@
         .confetti { position: fixed; width: 10px; height: 10px; z-index: 6000; top: -10px; animation: fall linear forwards; }
         @keyframes fall { to { transform: translateY(105vh) rotate(360deg); } }
 
-        /* DreddBotz Text at the very bottom */
         .secret-trigger { margin-top: 40px; margin-bottom: 20px; color: rgba(255,255,255,0.1); font-size: 10px; cursor: pointer; padding: 10px; text-align: center; width: 100%; transition: 0.3s; }
         .secret-trigger:hover { color: rgba(255,255,255,0.3); }
 
@@ -57,18 +61,7 @@
 </head>
 <body>
 
-    <audio id="bid-sound" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3" preload="auto"></audio>
-    <audio id="win-sound" src="https://assets.mixkit.co/active_storage/sfx/2004/2004-preview.mp3" preload="auto"></audio>
-    <audio id="lose-sound" src="https://assets.mixkit.co/active_storage/sfx/2001/2001-preview.mp3" preload="auto"></audio>
-
-    <div id="winner-modal" class="winner-overlay">
-        <div id="modal-glass" class="glass" style="text-align: center;">
-            <h2 id="win-title" style="font-size: 32px;">SOLD!</h2>
-            <h3 id="winner-name" style="font-size: 22px; margin: 15px 0;">---</h3>
-            <p id="win-instruction" style="font-size: 13px; padding: 10px; border-radius: 10px;"></p>
-            <button onclick="forceCloseWinner()" class="bid-btn" style="margin-top: 15px; background: white; color: black;">CLOSE & RESET</button>
-        </div>
-    </div>
+    <img src="image_5d87fc.png" class="site-logo" alt="DreddBotz Logo">
 
     <h1>DreddBotz Auctions</h1>
 
@@ -116,6 +109,19 @@
         </div>
     </div>
 
+    <audio id="bid-sound" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3" preload="auto"></audio>
+    <audio id="win-sound" src="https://assets.mixkit.co/active_storage/sfx/2004/2004-preview.mp3" preload="auto"></audio>
+    <audio id="lose-sound" src="https://assets.mixkit.co/active_storage/sfx/2001/2001-preview.mp3" preload="auto"></audio>
+
+    <div id="winner-modal" class="winner-overlay">
+        <div id="modal-glass" class="glass" style="text-align: center;">
+            <h2 id="win-title" style="font-size: 32px;">SOLD!</h2>
+            <h3 id="winner-name" style="font-size: 22px; margin: 15px 0;">---</h3>
+            <p id="win-instruction" style="font-size: 13px; padding: 10px; border-radius: 10px;"></p>
+            <button onclick="forceCloseWinner()" class="bid-btn" style="margin-top: 15px; background: white; color: black;">CLOSE & RESET</button>
+        </div>
+    </div>
+
     <div class="secret-trigger" onclick="toggleAdmin()">𝐃𝐑𝐄𝐃𝐃𝐁𝐎𝐓𝐙</div>
 
     <div id="admin-controls" class="glass">
@@ -138,7 +144,6 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getDatabase, ref, onValue, set, push, query, limitToLast, remove, update } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
-        // Your Firebase config (DreddBotz)
         const firebaseConfig = {
             apiKey: "AIzaSyDlWLuabs0mV8MFHZpMHdSx9mJDbbaQLV0",
             authDomain: "dreddbotz-auctions-87f4c.firebaseapp.com",
@@ -193,7 +198,9 @@
                     binBtn.innerText = `Buy It Now: $${data.binPrice.toLocaleString()}`;
                 } else { binBtn.style.display = 'none'; }
 
-                if (data.currentBid > lastPrice) { document.getElementById('bid-sound').play().catch(()=>{}); }
+                if (data.currentBid > lastPrice && lastPrice !== 0) { 
+                    document.getElementById('bid-sound').play().catch(()=>{}); 
+                }
                 lastPrice = data.currentBid;
                 startTimer(data.endTime);
             } else if (data && data.isSold) {
