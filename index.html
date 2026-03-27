@@ -273,6 +273,7 @@
             document.getElementById('win-sound').play().catch(()=>{});
             winTitle.innerText = isBin ? "⚡ INSTANT BUYOUT!" : "🏆 CHAMPION!";
             winTitle.style.color = "#4ade80";
+            // Updated Font for Instruction
             instruction.innerHTML = "Screenshot this and DM 𝑾𝒉𝒊𝒛𝒛𝒚 now!";
             instruction.style.background = "rgba(74, 222, 128, 0.1)";
             spawnConfetti();
@@ -280,7 +281,8 @@
             document.getElementById('lose-sound').play().catch(()=>{});
             winTitle.innerText = "❌ SOLD OUT!";
             winTitle.classList.add('lose-title');
-            instruction.innerHTML = `Sold to **${winner}**. Better luck next time!`;
+            // Updated Font for Winner Name in "Sold to" message
+            instruction.innerHTML = `Sold to 𝑾𝒉𝒊𝒛𝒛𝒚. Better luck next time!`;
             instruction.style.background = "rgba(248, 113, 113, 0.1)";
         }
     };
