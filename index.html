@@ -22,6 +22,7 @@
         .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 24px; padding: 24px; width: 100%; max-width: 450px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); margin-bottom: 20px; position: relative; z-index: 10; }
         h1 { text-align: center; font-size: 26px; font-weight: 900; text-transform: uppercase; font-style: italic; background: linear-gradient(to right, #4ade80, #059669); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 20px; }
         
+        /* POKEMON DISPLAY */
         .poke-display { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
         #poke-img { width: 160px; height: 160px; object-fit: contain; display: block; margin: 0 auto 10px auto; filter: drop-shadow(0 0 20px rgba(74, 222, 128, 0.2)); transition: 0.3s; }
         #poke-name { font-size: 24px; font-weight: 900; text-transform: uppercase; font-style: italic; margin: 10px 0; }
@@ -31,6 +32,10 @@
         .tag-live { background: #16a34a; }
         .tag-waiting { background: #4b5563; }
         #timer-display { color: #4ade80; font-family: monospace; font-size: 18px; font-weight: bold; }
+
+        /* NEW ANNOUNCEMENT STYLES */
+        #announcement { display: none; background: #facc15; color: #000; padding: 12px; border-radius: 12px; font-weight: bold; text-align: center; margin-bottom: 15px; font-size: 13px; box-shadow: 0 0 15px rgba(250, 204, 21, 0.3); }
+        #no-bids-message { background: #f87171; color: white; padding: 10px; border-radius: 10px; text-align: center; font-size: 12px; font-weight: bold; margin-bottom: 15px; transition: opacity 0.8s ease; }
 
         .main-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 15px 0; width: 100%; }
         .stat-box { background: rgba(255,255,255,0.05); padding: 8px; border-radius: 12px; text-align: center; font-size: 9px; color: #9ca3af; }
@@ -48,19 +53,15 @@
         .bid-section { border-top: 1px solid rgba(255,255,255,0.1); border-bottom: 1px solid rgba(255,255,255,0.1); margin: 15px 0; padding: 15px 0; text-align: center; }
         #display-price { font-size: 38px; font-weight: 900; color: #facc15; font-family: monospace; }
         
-        textarea, input { width: 100%; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); padding: 12px; border-radius: 12px; color: white; margin-bottom: 10px; outline: none; font-size: 13px; }
+        input { width: 100%; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); padding: 12px; border-radius: 12px; color: white; margin-bottom: 10px; outline: none; font-size: 13px; }
         .bid-btn { width: 100%; background: linear-gradient(135deg, #25D366 0%, #128C7E 100%); color: white; border: none; padding: 15px; border-radius: 15px; font-weight: 900; text-transform: uppercase; cursor: pointer; margin-bottom: 10px; }
         .bin-btn { width: 100%; background: linear-gradient(135deg, #facc15 0%, #ca8a04 100%); color: #000; border: none; padding: 12px; border-radius: 15px; font-weight: 900; text-transform: uppercase; cursor: pointer; display: none; margin-top: 5px; }
         
         .winner-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 5000; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
         .lose-title { color: #f87171 !important; }
-        .confetti { position: fixed; width: 10px; height: 10px; z-index: 6000; top: -10px; animation: fall linear forwards; }
-        @keyframes fall { to { transform: translateY(105vh) rotate(360deg); } }
         
-        .secret-trigger { margin-top: 40px; margin-bottom: 20px; color: rgba(255,255,255,0.1); font-size: 10px; cursor: pointer; padding: 10px; text-align: center; width: 100%; transition: 0.3s; }
+        .secret-trigger { margin-top: 40px; margin-bottom: 20px; color: rgba(255,255,255,0.1); font-size: 10px; cursor: pointer; padding: 10px; text-align: center; width: 100%; }
         #admin-controls { display: none; margin-top: 20px; }
-
-        #announcement { display: none; background: rgba(74, 222, 128, 0.1); color: #4ade80; padding: 10px; border-radius: 12px; font-weight: bold; text-align: center; margin-bottom: 10px; }
     </style>
 </head>
 <body>
@@ -82,6 +83,9 @@
     <h1>DreddBotz Auctions</h1>
 
     <div class="glass">
+        <div id="announcement">🔔 No bids yet! Snag it while it's fresh!</div>
+        <div id="no-bids-message">Uh-oh! Nobody has placed a bid yet. Be the first!</div>
+
         <div class="status-bar">
             <span id="status-tag" class="tag tag-waiting">OFFLINE</span>
             <div id="timer-display">--:--</div>
@@ -104,8 +108,6 @@
                 <div id="info-moves" style="font-size: 11px; font-style: italic; color: #d1d5db; margin-top: 8px;">Waiting for admin...</div>
             </div>
         </div>
-
-        <div id="announcement">Be the first to place a bid!</div>
 
         <div class="bid-section">
             <p id="display-price">0</p>
@@ -130,8 +132,8 @@
     <div class="secret-trigger" onclick="toggleAdmin()">𝐃𝐑𝐄𝐃𝐃𝐁𝐎𝐓𝐙</div>
 
     <div id="admin-controls" class="glass">
-        <textarea id="magic-paste" placeholder="Paste bot stats..." rows="3"></textarea>
-        <button onclick="parseBotMessage()" style="width:100%; margin-bottom:10px; background:#4ade80; border:none; padding:8px; border-radius:10px; font-weight:bold;">🪄 Auto-Fill</button>
+        <textarea id="magic-paste" placeholder="Paste bot stats..." rows="3" style="width:100%; background:black; color:green; padding:10px; border-radius:10px;"></textarea>
+        <button onclick="parseBotMessage()" style="width:100%; margin: 10px 0; background:#4ade80; border:none; padding:10px; border-radius:10px; font-weight:bold;">🪄 Auto-Fill</button>
         <input type="text" id="poke-search" placeholder="Pokemon Name">
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px;">
             <input type="text" id="new-lvl" placeholder="Lvl"><input type="text" id="new-hp" placeholder="HP">
@@ -143,7 +145,6 @@
         <input type="number" id="new-bin" placeholder="BIN Price">
         <input type="number" id="new-duration" placeholder="Minutes">
         <button onclick="updateAuction()" class="bid-btn">🚀 Start Live Auction</button>
-        <button onclick="document.getElementById('admin-controls').style.display='none'" style="background:transparent; border:1px solid rgba(255,255,255,0.2); color:gray; width:100%; padding:5px; border-radius:10px; font-size:10px;">Close Admin Panel</button>
     </div>
 
 <script type="module">
@@ -165,181 +166,92 @@
     const db = getDatabase(app);
     const auctionRef = ref(db, 'currentAuction');
     const historyRef = ref(db, 'bidHistory');
-    const logo = document.getElementById('main-logo');
-    const announcement = document.getElementById('announcement');
 
     let globalAuctionEnded = false;
     let lastPrice = 0;
 
+    // Pulse Animation for No Bids
+    const noBidsMessage = document.getElementById('no-bids-message');
+    setInterval(() => {
+        noBidsMessage.style.opacity = noBidsMessage.style.opacity === "0.4" ? "1" : "0.4";
+    }, 800);
+
     onValue(auctionRef, snap => {
         const data = snap.val();
         if (data && !data.isSold) {
-            logo.classList.add('logo-live');
-            localStorage.removeItem('auctionResult');
-            globalAuctionEnded = false;
-            document.getElementById('winner-modal').style.display = 'none';
+            document.getElementById('main-logo').classList.add('logo-live');
             document.getElementById('status-tag').className = "tag tag-live";
             document.getElementById('status-tag').innerText = "LIVE";
-
+            
+            // Sync Displays
             document.getElementById('poke-name').innerText = data.name;
             document.getElementById('poke-img').src = data.img;
-            document.getElementById('stat-hp').innerText = data.hp || "--";
-            document.getElementById('stat-atk').innerText = data.atk || "--";
-            document.getElementById('stat-def').innerText = data.def || "--";
-            document.getElementById('stat-spd').innerText = data.spd || "--";
-            document.getElementById('info-lvl').innerText = data.lvl || "--";
-            document.getElementById('info-gmax').innerText = data.gmax || "--";
-            document.getElementById('info-moves').innerText = data.moves || "None";
-
             document.getElementById('display-price').innerText = data.currentBid.toLocaleString();
             document.getElementById('display-user').innerText = data.highestBidder || "None";
             document.getElementById('bid-button').disabled = false;
 
-            const binBtn = document.getElementById('bin-button');
-            if (data.binPrice > 0) {
-                binBtn.style.display = "block";
-                binBtn.innerText = "Buy It Now: $" + data.binPrice.toLocaleString();
-            } else { binBtn.style.display = "none"; }
-
-            if (!data.highestBidder || data.highestBidder === "Open" || data.highestBidder === "None") {
-                announcement.style.display = "block";
-            } else {
-                announcement.style.display = "none";
-            }
+            // Visibility Logic for Bids
+            const hasBids = (data.highestBidder && data.highestBidder !== "Open" && data.highestBidder !== "None");
+            document.getElementById('announcement').style.display = hasBids ? 'none' : 'block';
+            document.getElementById('no-bids-message').style.display = hasBids ? 'none' : 'block';
 
             if (data.currentBid > lastPrice) { document.getElementById('bid-sound').play().catch(()=>{}); }
             lastPrice = data.currentBid;
             startTimer(data.endTime);
         } else if (data && data.isSold) {
-            logo.classList.remove('logo-live');
-            announcement.style.display = "none";
-            handleEnd(data.highestBidder, data.currentBid === data.binPrice && data.binPrice > 0);
-        } else {
-            logo.classList.remove('logo-live');
-            announcement.style.display = "none";
-            document.getElementById('status-tag').className = "tag tag-waiting";
-            document.getElementById('status-tag').innerText = "OFFLINE";
-            document.getElementById('poke-img').src = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/egg.png";
-            document.getElementById('poke-name').innerText = "Next Auction Soon...";
-            document.getElementById('display-price').innerText = "0";
-            document.getElementById('display-user').innerText = "None";
-            document.getElementById('stat-hp').innerText = "--";
-            document.getElementById('stat-atk').innerText = "--";
-            document.getElementById('stat-def').innerText = "--";
-            document.getElementById('stat-spd').innerText = "--";
-            document.getElementById('info-lvl').innerText = "--";
-            document.getElementById('info-gmax').innerText = "--";
-            document.getElementById('info-moves').innerText = "Waiting for admin...";
-            document.getElementById('bid-button').disabled = true;
-            document.getElementById('bin-button').style.display = "none";
-            document.getElementById('timer-display').innerText = "--:--";
+            handleEnd(data.highestBidder, data.currentBid);
         }
     });
 
-    onValue(query(historyRef, limitToLast(8)), snap => {
-        const rows = document.getElementById('bid-history-rows');
-        const data = snap.val();
-        rows.innerHTML = data ? "" : "<tr><td colspan='2' style='text-align:center;'>Waiting...</td></tr>";
-        if(data) Object.values(data).reverse().forEach((bid,i)=>{
-            rows.innerHTML += `<tr class="${i===0?'top-bidder':''}"><td>${bid.user}</td><td>$${bid.amount.toLocaleString()}</td></tr>`;
-        });
-    });
-
-    window.handleEnd = function(winner, isBin) {
+    window.handleEnd = function(winner, price) {
         if (globalAuctionEnded) return;
         globalAuctionEnded = true;
-        const price = document.getElementById('display-price').innerText;
-        showEndScreen(winner, price, isBin);
-    }
-
-    // UPDATED SHOWENDSCREEN
-    window.showEndScreen = function(winner, price, isBin) {
         const modal = document.getElementById('winner-modal');
         const winTitle = document.getElementById('win-title');
-        const instruction = document.getElementById('win-instruction');
         const myName = document.getElementById('userInput').value.trim().toLowerCase();
 
-        // Handle no bids case
-        if (!winner || winner.toLowerCase() === "open" || price === 0 || price === "0") {
-            modal.style.display = 'flex';
+        modal.style.display = 'flex';
+        
+        if (!winner || winner === "Open" || price === 0) {
             winTitle.innerText = "⚠️ NO BIDS!";
             winTitle.style.color = "#f87171";
-            document.getElementById('winner-name').innerHTML = "Be the first to bid!";
-            instruction.innerHTML = "Enter your bid now to win this auction!";
-            instruction.style.background = "rgba(248, 113, 113, 0.1)";
-            return;
-        }
-
-        // Regular end screen
-        modal.style.display = 'flex';
-        document.getElementById('winner-name').innerHTML = `${winner}<br><span style="color:#facc15;">$${price}</span>`;
-        
-        if (myName !== "" && myName === winner.toLowerCase()) {
-            document.getElementById('win-sound').play().catch(()=>{});
-            winTitle.innerText = isBin ? "⚡ INSTANT BUYOUT!" : "🏆 CHAMPION!";
-            winTitle.style.color = "#4ade80";
-            instruction.innerHTML = "Screenshot this and DM **Whizzy** now!";
-            instruction.style.background = "rgba(74, 222, 128, 0.1)";
-            spawnConfetti();
+            document.getElementById('winner-name').innerHTML = "Auction Ended without a buyer.";
         } else {
-            document.getElementById('lose-sound').play().catch(()=>{});
-            winTitle.innerText = "❌ SOLD OUT!";
-            winTitle.classList.add('lose-title');
-            instruction.innerHTML = `Sold to **${winner}**. Better luck next time!`;
-            instruction.style.background = "rgba(248, 113, 113, 0.1)";
+            document.getElementById('winner-name').innerHTML = `${winner}<br><span style="color:#facc15;">$${price.toLocaleString()}</span>`;
+            if (myName === winner.toLowerCase()) {
+                winTitle.innerText = "🏆 CHAMPION!";
+                document.getElementById('win-sound').play().catch(()=>{});
+            } else {
+                winTitle.innerText = "❌ SOLD OUT!";
+                document.getElementById('lose-sound').play().catch(()=>{});
+            }
         }
-    };
-
-    window.forceCloseWinner = function() {
-        document.getElementById('winner-modal').style.display = 'none';
-        globalAuctionEnded = false;
-    };
-
-    window.toggleAdmin = function() {
-        const key = prompt("Enter Key:");
-        if (key === "dredd123") {
-            const adminPanel = document.getElementById('admin-controls');
-            adminPanel.style.display = 'block';
-            setTimeout(() => {
-                adminPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }, 100);
-        }
-    };
+    }
 
     window.placeBid = function() {
         const user = document.getElementById('userInput').value;
         const amount = parseInt(document.getElementById('bidInput').value);
         if (!user) return alert("Enter WhatsApp name!");
-        onValue(auctionRef, (snap) => {
+        
+        onValue(auctionRef, snap => {
             const data = snap.val();
-            if (data && amount >= data.currentBid + 1000000) {
+            if (amount >= data.currentBid + 1000000) {
                 update(auctionRef, { currentBid: amount, highestBidder: user });
                 push(historyRef, { user, amount });
                 document.getElementById('bidInput').value = "";
+                document.getElementById('bidInput').focus(); // Auto-focus requested
             } else { alert("Min increase is 1M!"); }
         }, { onlyOnce: true });
     };
 
-    window.buyItNow = function() {
-        const user = document.getElementById('userInput').value;
-        if (!user) return alert("Enter WhatsApp name!");
-        onValue(auctionRef, (snap) => {
-            const d = snap.val();
-            set(auctionRef, { ...d, currentBid: d.binPrice, highestBidder: user, isSold: true });
-            push(historyRef, { user, amount: d.binPrice });
-        }, { onlyOnce: true });
+    window.toggleAdmin = function() {
+        if (prompt("Enter Key:") === "dredd123") {
+            document.getElementById('admin-controls').style.display = 'block';
+            document.getElementById('admin-controls').scrollIntoView({ behavior: 'smooth' });
+        }
     };
 
-    function startTimer(endTime) {
-        const t = setInterval(() => {
-            if (globalAuctionEnded) { clearInterval(t); return; }
-            const diff = endTime - Date.now();
-            if (diff < 0) { clearInterval(t); update(auctionRef, { isSold: true }); return; }
-            const m = Math.floor(diff/60000), s = Math.floor((diff%60000)/1000);
-            document.getElementById('timer-display').innerText = `${m}:${s.toString().padStart(2, '0')}`;
-        }, 1000);
-    }
-
+    // Auto-Fill Function
     window.parseBotMessage = function() {
         const text = document.getElementById('magic-paste').value;
         const nameMatch = text.split('\n')[0].replace(/[^a-zA-Z]/g, "").trim();
@@ -359,15 +271,7 @@
         set(auctionRef, {
             name: data.name.toUpperCase(),
             img: data.sprites.other['official-artwork'].front_default,
-            lvl: document.getElementById('new-lvl').value || '?',
-            hp: document.getElementById('new-hp').value || '?',
-            spd: document.getElementById('new-spd').value || '?',
-            atk: document.getElementById('new-atk').value || '?',
-            def: document.getElementById('new-def').value || '?',
-            gmax: document.getElementById('new-gmax').value || 'No',
-            moves: document.getElementById('new-moves').value || 'None',
             currentBid: parseInt(document.getElementById('new-start-bid').value) || 0,
-            binPrice: parseInt(document.getElementById('new-bin').value) || 0,
             highestBidder: "Open",
             isSold: false,
             endTime: Date.now() + (parseInt(document.getElementById('new-duration').value) * 60000)
@@ -375,17 +279,13 @@
         document.getElementById('admin-controls').style.display = 'none';
     };
 
-    function spawnConfetti() {
-        const container = document.getElementById('winner-modal');
-        for (let i = 0; i < 80; i++) {
-            const conf = document.createElement('div');
-            conf.className = 'confetti';
-            conf.style.left = Math.random() * 100 + 'vw';
-            conf.style.backgroundColor = ['#facc15', '#4ade80', '#3b82f6', '#f87171'][Math.floor(Math.random()*4)];
-            conf.style.animationDuration = (Math.random()*3+2)+'s';
-            container.appendChild(conf);
-            setTimeout(() => conf.remove(), 5000);
-        }
+    function startTimer(endTime) {
+        const t = setInterval(() => {
+            const diff = endTime - Date.now();
+            if (diff < 0) { clearInterval(t); update(auctionRef, { isSold: true }); return; }
+            const m = Math.floor(diff/60000), s = Math.floor((diff%60000)/1000);
+            document.getElementById('timer-display').innerText = `${m}:${s.toString().padStart(2, '0')}`;
+        }, 1000);
     }
 </script>
 </body>
