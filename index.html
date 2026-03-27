@@ -10,7 +10,9 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
         body { background: #0f0c29; background: linear-gradient(to bottom, #1a1a2e, #16213e, #0f0c29); color: white; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 20px; overflow-x: hidden; scroll-behavior: smooth; }
         
-        .site-logo { width: 100px; height: auto; margin-bottom: 15px; object-fit: contain; transition: 0.5s ease; }
+        /* Logo Styling */
+        #top-logo-container { height: 110px; display: flex; align-items: center; justify-content: center; width: 100%; }
+        .site-logo { width: 100px; height: 100px; object-fit: contain; transition: 0.5s ease; border-radius: 50%; }
         .logo-live { filter: drop-shadow(0 0 15px rgba(74, 222, 128, 0.6)); animation: pulse-green 2s infinite; }
 
         @keyframes pulse-green {
@@ -39,10 +41,10 @@
         .extra-info { background: rgba(0,0,0,0.2); border-radius: 15px; padding: 12px; margin-bottom: 15px; text-align: left; font-size: 12px; border: 1px solid rgba(255,255,255,0.05); width: 100%; }
         .info-row { display: flex; justify-content: space-between; margin-bottom: 5px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 3px; }
         
-        /* Integrated Leaderboard Styling */
-        .history-container { margin-top: 10px; max-height: 150px; overflow-y: auto; background: rgba(0,0,0,0.2); border-radius: 15px; padding: 10px; border: 1px solid rgba(255,255,255,0.1); }
-        #leaderboard { list-style: none; padding: 0; }
-        #leaderboard li { margin: 5px 0; padding: 8px; background: rgba(255,255,255,0.05); border-radius: 8px; font-size: 12px; display: flex; justify-content: space-between; }
+        /* Leaderboard Styling */
+        .history-container { margin-top: 10px; min-height: 120px; max-height: 180px; overflow-y: auto; background: rgba(0,0,0,0.2); border-radius: 15px; padding: 10px; border: 1px solid rgba(255,255,255,0.1); }
+        #leaderboard { list-style: none; padding: 0; text-align: center; }
+        #leaderboard li { margin: 5px 0; padding: 8px; background: rgba(255,255,255,0.05); border-radius: 8px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
         #leaderboard li.top-bidder { background: rgba(250, 204, 21, 0.1); border: 1px solid rgba(250, 204, 21, 0.3); color: #facc15; font-weight: bold; }
 
         .bid-section { border-top: 1px solid rgba(255,255,255,0.1); border-bottom: 1px solid rgba(255,255,255,0.1); margin: 15px 0; padding: 15px 0; text-align: center; }
@@ -59,7 +61,6 @@
         
         .secret-trigger { margin-top: 40px; margin-bottom: 20px; color: rgba(255,255,255,0.1); font-size: 10px; cursor: pointer; padding: 10px; text-align: center; width: 100%; transition: 0.3s; }
         #admin-controls { display: none; margin-top: 20px; }
-
         #announcement-bar { display: none; background: rgba(74, 222, 128, 0.1); color: #4ade80; padding: 10px; border-radius: 12px; font-weight: bold; text-align: center; margin-bottom: 10px; }
     </style>
 </head>
@@ -78,10 +79,10 @@
         </div>
     </div>
 
-    <img src="logo.png" id="main-logo" class="site-logo" alt="DreddBotz">
+    <div id="top-logo-container"></div>
     <h1>DreddBotz Auctions</h1>
 
-    <div class="glass" id="main-auction-container">
+    <div class="glass">
         <div class="status-bar">
             <span id="status-tag" class="tag tag-waiting">OFFLINE</span>
             <div id="timer-display">--:--</div>
@@ -112,11 +113,9 @@
             <p style="font-size: 11px; color: #9ca3af;">High Bidder: <span id="display-user">None</span></p>
         </div>
 
-        <h3 style="font-size: 14px; color: #4ade80; margin-bottom: 5px;">Auction Leaderboard</h3>
+        <h3 style="font-size: 14px; color: #4ade80; margin-bottom: 8px;">Auction Leaderboard</h3>
         <div class="history-container">
-            <ul id="leaderboard">
-                <li>No bids yet!</li>
-            </ul>
+            <ul id="leaderboard"></ul>
         </div>
 
         <div style="margin-top: 15px; text-align: center;">
@@ -143,7 +142,7 @@
         <input type="number" id="new-bin" placeholder="BIN Price">
         <input type="number" id="new-duration" placeholder="Minutes">
         <button onclick="updateAuction()" class="bid-btn">🚀 Start Live Auction</button>
-        <button onclick="resetFirebaseLeaderboard()" style="background:#f44336; border:none; width:100%; padding:8px; border-radius:10px; font-weight:bold; color:white; margin-bottom:10px;">🗑 Clear Bids (Reset)</button>
+        <button onclick="resetEverything()" style="background:#f44336; border:none; width:100%; padding:8px; border-radius:10px; font-weight:bold; color:white; margin-bottom:10px;">🗑 Close & Reset</button>
         <button onclick="document.getElementById('admin-controls').style.display='none'" style="background:transparent; border:1px solid rgba(255,255,255,0.2); color:gray; width:100%; padding:5px; border-radius:10px; font-size:10px;">Close Admin Panel</button>
     </div>
 
@@ -165,16 +164,39 @@
     const db = getDatabase(app);
     const auctionRef = ref(db, 'currentAuction');
     const historyRef = ref(db, 'bidHistory');
-    const logo = document.getElementById('main-logo');
+
+    // Setup Logo Element
+    const logoImg = document.createElement("img");
+    logoImg.src = "logo.png";
+    logoImg.alt = "DreddBotz Logo";
+    logoImg.className = "site-logo";
+
+    const topContainer = document.getElementById("top-logo-container");
+    const leaderboardEl = document.getElementById("leaderboard");
     const announcementBar = document.getElementById('announcement-bar');
 
     let globalAuctionEnded = false;
     let lastPrice = 0;
 
+    // Logic to move logo
+    function updateLogoPosition(isLive) {
+        if (isLive) {
+            logoImg.classList.add('logo-live');
+            topContainer.appendChild(logoImg);
+        } else {
+            logoImg.classList.remove('logo-live');
+            leaderboardEl.innerHTML = "";
+            const li = document.createElement("li");
+            li.style.justifyContent = "center";
+            li.appendChild(logoImg);
+            leaderboardEl.appendChild(li);
+        }
+    }
+
     onValue(auctionRef, snap => {
         const data = snap.val();
         if (data && !data.isSold) {
-            logo.classList.add('logo-live');
+            updateLogoPosition(true);
             globalAuctionEnded = false;
             document.getElementById('winner-modal').style.display = 'none';
             document.getElementById('status-tag').className = "tag tag-live";
@@ -210,39 +232,39 @@
             lastPrice = data.currentBid;
             startTimer(data.endTime);
         } else if (data && data.isSold) {
-            logo.classList.remove('logo-live');
+            updateLogoPosition(true);
             announcementBar.style.display = "none";
             handleEnd(data.highestBidder, data.currentBid === data.binPrice && data.binPrice > 0);
         } else {
-            logo.classList.remove('logo-live');
+            updateLogoPosition(false);
             announcementBar.style.display = "none";
             document.getElementById('status-tag').className = "tag tag-waiting";
             document.getElementById('status-tag').innerText = "OFFLINE";
-            // ... (rest of reset UI)
+            document.getElementById('poke-img').src = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/egg.png";
+            document.getElementById('poke-name').innerText = "Next Auction Soon...";
+            document.getElementById('display-price').innerText = "0";
+            document.getElementById('display-user').innerText = "None";
             document.getElementById('bid-button').disabled = true;
             document.getElementById('bin-button').style.display = "none";
             document.getElementById('timer-display').innerText = "--:--";
         }
     });
 
-    // Integrated Leaderboard sync with Firebase
     onValue(query(historyRef, limitToLast(10)), snap => {
-        const leaderboardList = document.getElementById('leaderboard');
         const data = snap.val();
-        leaderboardList.innerHTML = "";
-
-        if (!data) {
-            leaderboardList.innerHTML = "<li>No bids yet!</li>";
-            return;
-        }
-
-        const bids = Object.values(data).sort((a, b) => b.amount - a.amount);
-        bids.forEach((bid, index) => {
-            const li = document.createElement("li");
-            if (index === 0) li.className = "top-bidder";
-            li.innerHTML = `<span>${bid.user}</span> <span>$${bid.amount.toLocaleString()}</span>`;
-            leaderboardList.appendChild(li);
-        });
+        onValue(auctionRef, (aSnap) => {
+            const aData = aSnap.val();
+            if (!aData || aData.isSold || !data) return; // Keep logo if offline
+            
+            leaderboardEl.innerHTML = "";
+            const bids = Object.values(data).sort((a, b) => b.amount - a.amount);
+            bids.forEach((bid, index) => {
+                const li = document.createElement("li");
+                if (index === 0) li.className = "top-bidder";
+                li.innerHTML = `<span>${bid.user}</span> <span>$${bid.amount.toLocaleString()}</span>`;
+                leaderboardEl.appendChild(li);
+            });
+        }, { onlyOnce: true });
     });
 
     window.handleEnd = function(winner, isBin) {
@@ -277,10 +299,11 @@
         }
     };
 
-    window.resetFirebaseLeaderboard = function() {
-        if(confirm("Are you sure you want to clear all bids?")) {
+    window.resetEverything = function() {
+        if(confirm("Are you sure? This closes the current auction.")) {
             remove(historyRef);
-            update(auctionRef, { currentBid: 0, highestBidder: "Open" });
+            remove(auctionRef);
+            updateLogoPosition(false);
         }
     };
 
