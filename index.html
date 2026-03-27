@@ -22,10 +22,10 @@
         .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 24px; padding: 24px; width: 100%; max-width: 450px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); margin-bottom: 20px; position: relative; z-index: 10; }
         h1 { text-align: center; font-size: 26px; font-weight: 900; text-transform: uppercase; font-style: italic; background: linear-gradient(to right, #4ade80, #059669); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 20px; }
         
-        /* POKEMON DISPLAY */
-        .poke-display { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-        #poke-img { width: 160px; height: 160px; object-fit: contain; display: block; margin: 0 auto 10px auto; filter: drop-shadow(0 0 20px rgba(74, 222, 128, 0.2)); transition: 0.3s; }
-        #poke-name { font-size: 24px; font-weight: 900; text-transform: uppercase; font-style: italic; margin: 10px 0; }
+        /* ANNOUNCEMENTS */
+        #announcement { display: none; background: #facc15; color: #000; padding: 12px; border-radius: 12px; font-weight: bold; text-align: center; margin-bottom: 15px; font-size: 13px; position: relative; }
+        #announcement .close-btn { position: absolute; top: -5px; right: 5px; background: none; border: none; font-size: 18px; cursor: pointer; font-weight: bold; color: #000; }
+        #no-bids-message { background: #f87171; color: white; padding: 10px; border-radius: 10px; text-align: center; font-size: 12px; font-weight: bold; margin-bottom: 15px; transition: opacity 0.8s ease; }
 
         .status-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
         .tag { font-size: 10px; font-weight: bold; padding: 4px 12px; border-radius: 99px; text-transform: uppercase; }
@@ -33,35 +33,31 @@
         .tag-waiting { background: #4b5563; }
         #timer-display { color: #4ade80; font-family: monospace; font-size: 18px; font-weight: bold; }
 
-        /* NEW ANNOUNCEMENT STYLES */
-        #announcement { display: none; background: #facc15; color: #000; padding: 12px; border-radius: 12px; font-weight: bold; text-align: center; margin-bottom: 15px; font-size: 13px; box-shadow: 0 0 15px rgba(250, 204, 21, 0.3); }
-        #no-bids-message { background: #f87171; color: white; padding: 10px; border-radius: 10px; text-align: center; font-size: 12px; font-weight: bold; margin-bottom: 15px; transition: opacity 0.8s ease; }
+        .poke-display { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+        #poke-img { width: 160px; height: 160px; object-fit: contain; margin: 0 auto 10px auto; filter: drop-shadow(0 0 20px rgba(74, 222, 128, 0.2)); }
+        #poke-name { font-size: 24px; font-weight: 900; text-transform: uppercase; font-style: italic; margin: 10px 0; }
 
         .main-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 15px 0; width: 100%; }
         .stat-box { background: rgba(255,255,255,0.05); padding: 8px; border-radius: 12px; text-align: center; font-size: 9px; color: #9ca3af; }
         .stat-val { display: block; color: white; font-size: 12px; font-weight: bold; margin-top: 2px; }
 
-        .extra-info { background: rgba(0,0,0,0.2); border-radius: 15px; padding: 12px; margin-bottom: 15px; text-align: left; font-size: 12px; border: 1px solid rgba(255,255,255,0.05); width: 100%; }
-        .info-row { display: flex; justify-content: space-between; margin-bottom: 5px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 3px; }
-        
         .history-container { margin-top: 10px; max-height: 120px; overflow-y: auto; background: rgba(0,0,0,0.2); border-radius: 15px; padding: 10px; border: 1px solid rgba(255,255,255,0.1); }
         table { width: 100%; border-collapse: collapse; font-size: 12px; }
-        th { text-align: left; color: #4ade80; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.1); }
         td { padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
         
-        .top-bidder { color: #facc15; font-weight: bold; background: rgba(250,204,21,0.05); }
         .bid-section { border-top: 1px solid rgba(255,255,255,0.1); border-bottom: 1px solid rgba(255,255,255,0.1); margin: 15px 0; padding: 15px 0; text-align: center; }
         #display-price { font-size: 38px; font-weight: 900; color: #facc15; font-family: monospace; }
         
-        input { width: 100%; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); padding: 12px; border-radius: 12px; color: white; margin-bottom: 10px; outline: none; font-size: 13px; }
-        .bid-btn { width: 100%; background: linear-gradient(135deg, #25D366 0%, #128C7E 100%); color: white; border: none; padding: 15px; border-radius: 15px; font-weight: 900; text-transform: uppercase; cursor: pointer; margin-bottom: 10px; }
-        .bin-btn { width: 100%; background: linear-gradient(135deg, #facc15 0%, #ca8a04 100%); color: #000; border: none; padding: 12px; border-radius: 15px; font-weight: 900; text-transform: uppercase; cursor: pointer; display: none; margin-top: 5px; }
+        input { width: 100%; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); padding: 12px; border-radius: 12px; color: white; margin-bottom: 10px; outline: none; }
+        .bid-btn { width: 100%; background: linear-gradient(135deg, #25D366 0%, #128C7E 100%); color: white; border: none; padding: 15px; border-radius: 15px; font-weight: 900; text-transform: uppercase; cursor: pointer; }
         
-        .winner-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 5000; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
-        .lose-title { color: #f87171 !important; }
+        .winner-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 5000; flex-direction: column; align-items: center; justify-content: center; }
         
-        .secret-trigger { margin-top: 40px; margin-bottom: 20px; color: rgba(255,255,255,0.1); font-size: 10px; cursor: pointer; padding: 10px; text-align: center; width: 100%; }
-        #admin-controls { display: none; margin-top: 20px; }
+        .secret-trigger { margin-top: 40px; color: rgba(255,255,255,0.1); font-size: 10px; cursor: pointer; }
+        
+        /* ADMIN PANEL CUSTOMS */
+        #admin-controls { display: none; margin-top: 20px; position: relative; }
+        .admin-reset-btn { position: absolute; top: 10px; right: 10px; background: #ef4444; color: white; border: none; padding: 5px 10px; border-radius: 8px; font-size: 10px; cursor: pointer; font-weight: bold; }
     </style>
 </head>
 <body>
@@ -71,11 +67,10 @@
     <audio id="lose-sound" src="https://assets.mixkit.co/active_storage/sfx/2001/2001-preview.mp3" preload="auto"></audio>
 
     <div id="winner-modal" class="winner-overlay">
-        <div id="modal-glass" class="glass" style="text-align: center;">
+        <div class="glass" style="text-align: center;">
             <h2 id="win-title" style="font-size: 32px;">SOLD!</h2>
             <h3 id="winner-name" style="font-size: 22px; margin: 15px 0;">---</h3>
-            <p id="win-instruction" style="font-size: 13px; padding: 10px; border-radius: 10px;"></p>
-            <button onclick="forceCloseWinner()" class="bid-btn" style="margin-top: 15px; background: white; color: black;">CLOSE & RESET</button>
+            <button onclick="document.getElementById('winner-modal').style.display='none'" class="bid-btn" style="background: white; color: black;">CLOSE</button>
         </div>
     </div>
 
@@ -83,7 +78,10 @@
     <h1>DreddBotz Auctions</h1>
 
     <div class="glass">
-        <div id="announcement">🔔 No bids yet! Snag it while it's fresh!</div>
+        <div id="announcement">
+            🔔 No bids yet! Snag it while it's fresh!
+            <button class="close-btn" onclick="this.parentElement.style.display='none'">×</button>
+        </div>
         <div id="no-bids-message">Uh-oh! Nobody has placed a bid yet. Be the first!</div>
 
         <div class="status-bar">
@@ -101,12 +99,6 @@
                 <div class="stat-box">DEF<span class="stat-val" id="stat-def">--</span></div>
                 <div class="stat-box">SPD<span class="stat-val" id="stat-spd">--</span></div>
             </div>
-
-            <div class="extra-info">
-                <div class="info-row"><span>🏹 Level:</span> <span id="info-lvl">--</span></div>
-                <div class="info-row"><span>🟨 G-Max:</span> <span id="info-gmax">--</span></div>
-                <div id="info-moves" style="font-size: 11px; font-style: italic; color: #d1d5db; margin-top: 8px;">Waiting for admin...</div>
-            </div>
         </div>
 
         <div class="bid-section">
@@ -115,41 +107,33 @@
         </div>
 
         <div class="history-container">
-            <table>
-                <thead><tr><th>Bidder</th><th>Amount</th></tr></thead>
-                <tbody id="bid-history-rows"></tbody>
-            </table>
+            <table><tbody id="bid-history-rows"></tbody></table>
         </div>
 
-        <div style="margin-top: 15px; text-align: center;">
+        <div style="margin-top: 15px;">
             <input type="text" id="userInput" placeholder="WhatsApp Name">
             <input type="number" id="bidInput" placeholder="Enter New Bid">
             <button id="bid-button" onclick="placeBid()" disabled class="bid-btn">Place Bid</button>
-            <button id="bin-button" onclick="buyItNow()" class="bin-btn">Buy It Now</button>
         </div>
     </div>
 
     <div class="secret-trigger" onclick="toggleAdmin()">𝐃𝐑𝐄𝐃𝐃𝐁𝐎𝐓𝐙</div>
 
     <div id="admin-controls" class="glass">
-        <textarea id="magic-paste" placeholder="Paste bot stats..." rows="3" style="width:100%; background:black; color:green; padding:10px; border-radius:10px;"></textarea>
-        <button onclick="parseBotMessage()" style="width:100%; margin: 10px 0; background:#4ade80; border:none; padding:10px; border-radius:10px; font-weight:bold;">🪄 Auto-Fill</button>
+        <button class="admin-reset-btn" onclick="resetAdminPanel()">RESET</button>
+        <h2>Admin Panel</h2>
+        <textarea id="magic-paste" placeholder="Paste bot stats..." rows="3" style="width:100%; margin: 10px 0; background: #000; color: #4ade80; border-radius: 10px; padding: 10px;"></textarea>
+        <button onclick="parseBotMessage()" style="width:100%; background:#4ade80; color:black; border:none; padding:10px; border-radius:10px; font-weight:bold; margin-bottom: 10px;">🪄 Auto-Fill</button>
+        
         <input type="text" id="poke-search" placeholder="Pokemon Name">
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px;">
-            <input type="text" id="new-lvl" placeholder="Lvl"><input type="text" id="new-hp" placeholder="HP">
-            <input type="text" id="new-atk" placeholder="Atk"><input type="text" id="new-def" placeholder="Def">
-            <input type="text" id="new-spd" placeholder="Spd"><input type="text" id="new-gmax" placeholder="G-Max">
-        </div>
-        <input type="text" id="new-moves" placeholder="Moves">
         <input type="number" id="new-start-bid" placeholder="Start Price">
-        <input type="number" id="new-bin" placeholder="BIN Price">
         <input type="number" id="new-duration" placeholder="Minutes">
         <button onclick="updateAuction()" class="bid-btn">🚀 Start Live Auction</button>
     </div>
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-    import { getDatabase, ref, onValue, set, push, query, limitToLast, remove, update } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+    import { getDatabase, ref, onValue, set, push, remove, update } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyDlWLuabs0mV8MFHZpMHdSx9mJDbbaQLV0",
@@ -158,8 +142,7 @@
         projectId: "dreddbotz-auctions-87f4c",
         storageBucket: "dreddbotz-auctions-87f4c.firebasestorage.app",
         messagingSenderId: "549097770479",
-        appId: "1:549097770479:web:f74ee99fe361de431cba1a",
-        measurementId: "G-PDSG754TY4"
+        appId: "1:549097770479:web:f74ee99fe361de431cba1a"
     };
 
     const app = initializeApp(firebaseConfig);
@@ -167,66 +150,49 @@
     const auctionRef = ref(db, 'currentAuction');
     const historyRef = ref(db, 'bidHistory');
 
-    let globalAuctionEnded = false;
     let lastPrice = 0;
 
-    // Pulse Animation for No Bids
-    const noBidsMessage = document.getElementById('no-bids-message');
+    // Pulse Animation
     setInterval(() => {
-        noBidsMessage.style.opacity = noBidsMessage.style.opacity === "0.4" ? "1" : "0.4";
+        const msg = document.getElementById('no-bids-message');
+        msg.style.opacity = msg.style.opacity === "0.4" ? "1" : "0.4";
     }, 800);
 
     onValue(auctionRef, snap => {
         const data = snap.val();
         if (data && !data.isSold) {
-            document.getElementById('main-logo').classList.add('logo-live');
             document.getElementById('status-tag').className = "tag tag-live";
             document.getElementById('status-tag').innerText = "LIVE";
-            
-            // Sync Displays
             document.getElementById('poke-name').innerText = data.name;
             document.getElementById('poke-img').src = data.img;
             document.getElementById('display-price').innerText = data.currentBid.toLocaleString();
             document.getElementById('display-user').innerText = data.highestBidder || "None";
             document.getElementById('bid-button').disabled = false;
 
-            // Visibility Logic for Bids
-            const hasBids = (data.highestBidder && data.highestBidder !== "Open" && data.highestBidder !== "None");
+            const hasBids = (data.highestBidder && data.highestBidder !== "Open");
             document.getElementById('announcement').style.display = hasBids ? 'none' : 'block';
             document.getElementById('no-bids-message').style.display = hasBids ? 'none' : 'block';
 
-            if (data.currentBid > lastPrice) { document.getElementById('bid-sound').play().catch(()=>{}); }
+            if (data.currentBid > lastPrice) document.getElementById('bid-sound').play().catch(()=>{});
             lastPrice = data.currentBid;
             startTimer(data.endTime);
-        } else if (data && data.isSold) {
-            handleEnd(data.highestBidder, data.currentBid);
         }
     });
 
-    window.handleEnd = function(winner, price) {
-        if (globalAuctionEnded) return;
-        globalAuctionEnded = true;
-        const modal = document.getElementById('winner-modal');
-        const winTitle = document.getElementById('win-title');
-        const myName = document.getElementById('userInput').value.trim().toLowerCase();
-
-        modal.style.display = 'flex';
-        
-        if (!winner || winner === "Open" || price === 0) {
-            winTitle.innerText = "⚠️ NO BIDS!";
-            winTitle.style.color = "#f87171";
-            document.getElementById('winner-name').innerHTML = "Auction Ended without a buyer.";
-        } else {
-            document.getElementById('winner-name').innerHTML = `${winner}<br><span style="color:#facc15;">$${price.toLocaleString()}</span>`;
-            if (myName === winner.toLowerCase()) {
-                winTitle.innerText = "🏆 CHAMPION!";
-                document.getElementById('win-sound').play().catch(()=>{});
-            } else {
-                winTitle.innerText = "❌ SOLD OUT!";
-                document.getElementById('lose-sound').play().catch(()=>{});
-            }
+    window.toggleAdmin = function() {
+        if (prompt("Enter Key:") === "dredd123") {
+            document.getElementById('admin-controls').style.display = 'block';
+            document.getElementById('admin-controls').scrollIntoView({ behavior: 'smooth' });
         }
-    }
+    };
+
+    window.resetAdminPanel = function() {
+        document.getElementById('magic-paste').value = "";
+        document.getElementById('poke-search').value = "";
+        document.getElementById('new-start-bid').value = "";
+        document.getElementById('new-duration').value = "";
+        alert("Panel Reset Successfully.");
+    };
 
     window.placeBid = function() {
         const user = document.getElementById('userInput').value;
@@ -239,28 +205,9 @@
                 update(auctionRef, { currentBid: amount, highestBidder: user });
                 push(historyRef, { user, amount });
                 document.getElementById('bidInput').value = "";
-                document.getElementById('bidInput').focus(); // Auto-focus requested
+                document.getElementById('bidInput').focus();
             } else { alert("Min increase is 1M!"); }
         }, { onlyOnce: true });
-    };
-
-    window.toggleAdmin = function() {
-        if (prompt("Enter Key:") === "dredd123") {
-            document.getElementById('admin-controls').style.display = 'block';
-            document.getElementById('admin-controls').scrollIntoView({ behavior: 'smooth' });
-        }
-    };
-
-    // Auto-Fill Function
-    window.parseBotMessage = function() {
-        const text = document.getElementById('magic-paste').value;
-        const nameMatch = text.split('\n')[0].replace(/[^a-zA-Z]/g, "").trim();
-        if(nameMatch) document.getElementById('poke-search').value = nameMatch;
-        const regex = { lvl: /🏹 \*Level:\* (.*)/, hp: /🔋 \*HP:\* (.*)/, spd: /⚡ \*Speed:\* (.*)/, def: /🛡 \*Defense:\* (.*)/, atk: /⚔️ \*Attack:\* (.*)/, gmax: /🟨 \*Gigantamax Factor:\* (.*)/, moves: /♟️ \*Moves:\* (.*)/ };
-        for (let key in regex) { 
-            const match = text.match(regex[key]); 
-            if (match) document.getElementById('new-' + key).value = match[1].trim(); 
-        }
     };
 
     window.updateAuction = async function() {
