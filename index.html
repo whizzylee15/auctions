@@ -35,8 +35,8 @@
         #poke-img-container { width: 160px; height: 160px; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; position: relative; }
         #poke-img { width: 100%; height: 100%; object-fit: contain; }
         
-        /* SOLD WATERMARK */
-        #sold-overlay { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-20deg); background: rgba(255, 0, 0, 0.8); color: white; padding: 10px 30px; border: 4px solid white; font-weight: 900; font-size: 32px; z-index: 5; pointer-events: none; border-radius: 10px; box-shadow: 0 0 20px rgba(0,0,0,0.5); }
+        #sold-overlay { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-15deg); background: rgba(220, 38, 38, 0.9); color: white; padding: 8px 20px; border: 4px solid white; font-weight: 900; font-size: 24px; z-index: 15; pointer-events: none; border-radius: 8px; box-shadow: 0 0 20px rgba(0,0,0,0.5); text-align: center; line-height: 1; min-width: 140px; }
+        #sold-overlay span { font-size: 12px; display: block; margin-top: 4px; text-transform: uppercase; opacity: 0.9; }
 
         #poke-name { font-size: 24px; font-weight: 900; text-transform: uppercase; font-style: italic; margin: 10px 0; }
 
@@ -81,7 +81,7 @@
 
         <div class="poke-display">
             <div id="poke-img-container">
-                <div id="sold-overlay">SOLD</div>
+                <div id="sold-overlay">SOLD<span id="sold-winner"></span></div>
                 <img id="poke-img" src="logo.png" class="site-logo logo-pulse-offline">
             </div>
             <h2 id="poke-name">Next Auction Soon...</h2>
@@ -126,8 +126,10 @@
 
     <div id="admin-controls" class="glass">
         <textarea id="magic-paste" placeholder="Paste bot stats..." rows="3"></textarea>
-        <button onclick="parseBotMessage()" style="width:100%; margin-bottom:10px; background:#4ade80; border:none; padding:8px; border-radius:10px; font-weight:bold;">🪄 Auto-Fill & Clear</button>
+        <button onclick="parseBotMessage()" style="width:100%; margin-bottom:10px; background:#4ade80; border:none; padding:8px; border-radius:10px; font-weight:bold;">🪄 Auto-Fill & Scroll</button>
+        
         <input type="text" id="poke-search" placeholder="Pokemon Name">
+        
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px;">
             <input type="text" id="new-lvl" placeholder="Lvl"><input type="text" id="new-hp" placeholder="HP">
             <input type="text" id="new-atk" placeholder="Atk"><input type="text" id="new-def" placeholder="Def">
@@ -175,12 +177,12 @@
     const historyBox = document.getElementById("history-box");
     const binBtnUI = document.getElementById('bin-button-ui');
     const soldOverlay = document.getElementById('sold-overlay');
+    const soldWinner = document.getElementById('sold-winner');
 
     let currentAuctionData = null;
     let lastLeader = "None";
     let timerInterval;
 
-    // Load saved name
     window.addEventListener('load', () => { if(localStorage.getItem('dredd_name')) uInput.value = localStorage.getItem('dredd_name'); });
     uInput.addEventListener('input', () => { localStorage.setItem('dredd_name', uInput.value.trim()); });
 
@@ -217,6 +219,7 @@
             startTimer(data.endTime);
         } else if (data && data.isSold) {
             soldOverlay.style.display = 'block';
+            soldWinner.innerText = data.highestBidder ? `TO: ${data.highestBidder}` : "";
             document.getElementById('bid-button').disabled = true;
             binBtnUI.style.display = 'none';
         } else { resetUI(); }
@@ -234,7 +237,6 @@
             li.innerHTML = `<span>${bid.user}</span> <span>$${bid.amount.toLocaleString()}</span>`;
             leaderboardEl.appendChild(li);
         });
-        // AUTO SCROLL TO TOP OF LIST
         historyBox.scrollTop = 0;
     });
 
@@ -321,7 +323,11 @@
     };
 
     window.toggleAdmin = function() { 
-        if (prompt("Key:") === "dredd123") { document.getElementById('admin-controls').style.display = 'block'; }
+        if (prompt("Key:") === "dredd123") { 
+            const admin = document.getElementById('admin-controls');
+            admin.style.display = 'block'; 
+            admin.scrollIntoView({ behavior: 'smooth' });
+        }
     };
 
     window.updateAuction = async function() {
@@ -343,6 +349,7 @@
                 isSold: false, highestBidder: "None"
             });
             document.querySelectorAll('#admin-controls input').forEach(i => i.value = "");
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         } catch (e) { alert("PokeAPI Error!"); }
     };
 
@@ -355,8 +362,11 @@
         if(nameMatch) document.getElementById('poke-search').value = nameMatch[1].trim();
         const regex = { lvl: /🏹 \*Level:\* (.*)/, hp: /🔋 \*HP:\* (.*?) \//, spd: /⚡ \*Speed:\* (.*?) \//, def: /🛡 \*Defense:\* (.*?) \//, atk: /⚔️ \*Attack:\* (.*?) \//, gmax: /🟨 \*Gigantamax Factor:\* (.*)/, moves: /♟️ \*Moves:\* (.*)/ };
         for (let key in regex) { const match = text.match(regex[key]); if (match) document.getElementById('new-' + key).value = match[1].trim(); }
-        // CLEAR TEXT AREA
+        
         pasteArea.value = "";
+        
+        // AUTO SCROLL IN ADMIN PANEL
+        document.getElementById('poke-search').scrollIntoView({ behavior: 'smooth' });
     };
 </script>
 </body>
