@@ -35,9 +35,6 @@
         #poke-img-container { width: 160px; height: 160px; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; position: relative; }
         #poke-img { width: 100%; height: 100%; object-fit: contain; }
         
-        #sold-overlay { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-15deg); background: rgba(220, 38, 38, 0.9); color: white; padding: 8px 20px; border: 4px solid white; font-weight: 900; font-size: 24px; z-index: 15; pointer-events: none; border-radius: 8px; box-shadow: 0 0 20px rgba(0,0,0,0.5); text-align: center; line-height: 1; min-width: 140px; }
-        #sold-overlay span { font-size: 12px; display: block; margin-top: 4px; text-transform: uppercase; opacity: 0.9; }
-
         #poke-name { font-size: 24px; font-weight: 900; text-transform: uppercase; font-style: italic; margin: 10px 0; }
 
         .main-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 15px 0; width: 100%; }
@@ -57,7 +54,6 @@
         
         textarea, input { width: 100%; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); padding: 12px; border-radius: 12px; color: white; margin-bottom: 10px; outline: none; font-size: 13px; }
         
-        /* UPDATED BUTTON STYLES */
         .bid-btn { width: 100%; background: linear-gradient(135deg, #25D366 0%, #128C7E 100%); color: white; border: none; padding: 15px; border-radius: 15px; font-weight: 900; text-transform: uppercase; cursor: pointer; margin-bottom: 10px; }
         .bid-btn:disabled { opacity: 0.5; cursor: not-allowed; }
         .bin-ui-btn { width: 100%; background: linear-gradient(135deg, #facc15 0%, #eab308 100%); color: #000; border: none; padding: 15px; border-radius: 15px; font-weight: 900; text-transform: uppercase; cursor: pointer; margin-top: 5px; display: none; animation: pulse-bin 2s infinite; }
@@ -66,7 +62,6 @@
         #admin-controls { display: none; margin-top: 20px; }
 
         #announcement-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 10000; flex-direction: column; align-items: center; justify-content: center; text-align: center; backdrop-filter: blur(15px); background: rgba(0,0,0,0.95); }
-        .champion-text { animation: pulse-gold 1.5s infinite ease-in-out; color: #facc15; font-size: 80px; font-weight: 900; font-style: italic; }
     </style>
 </head>
 <body>
@@ -82,7 +77,6 @@
 
         <div class="poke-display">
             <div id="poke-img-container">
-                <div id="sold-overlay">SOLD<span id="sold-winner"></span></div>
                 <img id="poke-img" src="logo.png" class="site-logo logo-pulse-offline">
             </div>
             <h2 id="poke-name">Next Auction Soon...</h2>
@@ -174,8 +168,6 @@
     const timerDisplay = document.getElementById('timer-display');
     const leaderboardEl = document.getElementById("leaderboard");
     const binBtnUI = document.getElementById('bin-button-ui');
-    const soldOverlay = document.getElementById('sold-overlay');
-    const soldWinner = document.getElementById('sold-winner');
     const statusTag = document.getElementById('status-tag');
     const bidBtn = document.getElementById('bid-button');
 
@@ -187,14 +179,10 @@
         const data = snap.val();
         currentAuctionData = data;
         if (data && !data.isSold) {
-            // SET LIVE FIXES
             topContainer.innerHTML = '<img src="logo.png" class="site-logo logo-live">';
             pokeImg.src = data.img; pokeImg.className = "";
-            statusTag.className = "tag tag-live";
-            statusTag.innerText = "LIVE";
+            statusTag.className = "tag tag-live"; statusTag.innerText = "LIVE";
             bidBtn.disabled = false;
-            soldOverlay.style.display = 'none';
-
             document.getElementById('poke-name').innerText = data.name;
             document.getElementById('stat-hp').innerText = data.hp || "--";
             document.getElementById('stat-atk').innerText = data.atk || "--";
@@ -217,19 +205,12 @@
             lastLeader = data.highestBidder;
             startTimer(data.endTime);
         } else if (data && data.isSold) {
-            soldOverlay.style.display = 'block';
-            soldWinner.innerText = data.highestBidder ? `TO: ${data.highestBidder}` : "";
-            bidBtn.disabled = true;
-            binBtnUI.style.display = 'none';
+            bidBtn.disabled = true; binBtnUI.style.display = 'none';
         } else { 
-            // SET OFFLINE FIXES
-            topContainer.innerHTML = "";
-            pokeImg.src = "logo.png";
+            topContainer.innerHTML = ""; pokeImg.src = "logo.png";
             pokeImg.className = "site-logo logo-pulse-offline";
-            statusTag.className = "tag tag-waiting";
-            statusTag.innerText = "OFFLINE";
-            bidBtn.disabled = true;
-            binBtnUI.style.display = "none";
+            statusTag.className = "tag tag-waiting"; statusTag.innerText = "OFFLINE";
+            bidBtn.disabled = true; binBtnUI.style.display = "none";
             resetUIData(); 
         }
     });
@@ -259,7 +240,6 @@
         document.getElementById('info-moves').innerText = "Waiting for admin...";
     }
 
-    // [KEEP ALL OTHER FUNCTIONS: placeBid, buyItNow, parseBotMessage, updateAuction exactly as in the last Master Code]
     window.placeBid = function() {
         const user = uInput.value.trim(); const bid = parseInt(document.getElementById('bidInput').value);
         if(!user) return alert("Enter Name!"); if(isNaN(bid) || bid <= currentAuctionData.currentBid) return alert("Bid Higher!");
@@ -284,8 +264,7 @@
         const img = currentAuctionData.img;
         const localUser = uInput.value.trim().toLowerCase();
         await update(auctionRef, { isSold: true });
-        overlay.style.display = 'flex';
-        aImg.src = img;
+        overlay.style.display = 'flex'; aImg.src = img;
         if (winner && winner !== "None") {
             if (localUser === winner.toLowerCase()) {
                 winSound.play(); aTitle.innerText = "CHAMPION";
