@@ -18,6 +18,8 @@
 
         @keyframes pulse-offline { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
         @keyframes pulse-green { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+        @keyframes pulse-gold { 0% { transform: scale(1); text-shadow: 0 0 10px #facc15; } 50% { transform: scale(1.05); text-shadow: 0 0 40px #facc15; } 100% { transform: scale(1); } }
+        @keyframes flash-red { 0% { background: rgba(255,0,0,0.5); } 50% { background: rgba(0,0,0,0.9); } 100% { background: rgba(255,0,0,0.5); } }
 
         .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 24px; padding: 24px; width: 100%; max-width: 450px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); margin-bottom: 20px; position: relative; z-index: 10; }
         h1 { text-align: center; font-size: 26px; font-weight: 900; text-transform: uppercase; font-style: italic; background: linear-gradient(to right, #4ade80, #059669); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 20px; }
@@ -26,7 +28,7 @@
         .tag { font-size: 10px; font-weight: bold; padding: 4px 12px; border-radius: 99px; text-transform: uppercase; }
         .tag-live { background: #16a34a; }
         .tag-waiting { background: #4b5563; }
-        #timer-display { color: #4ade80; font-family: monospace; font-size: 18px; font-weight: bold; }
+        #timer-display { color: #4ade80; font-family: monospace; font-size: 18px; font-weight: bold; transition: 0.3s; }
 
         .poke-display { display: flex; flex-direction: column; align-items: center; text-align: center; }
         #poke-img-container { width: 160px; height: 160px; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; }
@@ -53,6 +55,12 @@
         
         .secret-trigger { margin-top: 40px; color: rgba(255,255,255,0.1); font-size: 10px; cursor: pointer; text-align: center; width: 100%; }
         #admin-controls { display: none; margin-top: 20px; }
+
+        /* Announcement Overlay Styles */
+        #announcement-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 10000; flex-direction: column; align-items: center; justify-content: center; text-align: center; backdrop-filter: blur(15px); }
+        .champion-text { animation: pulse-gold 1.5s infinite ease-in-out; color: #facc15; font-size: 80px; font-weight: 900; font-style: italic; }
+        .outbid-bg { animation: flash-red 0.5s infinite; }
+        .outbid-text { color: #ff4444; font-size: 70px; font-weight: 900; }
     </style>
 </head>
 <body>
@@ -98,6 +106,13 @@
         </div>
     </div>
 
+    <div id="announcement-overlay">
+        <h1 id="announcement-title"></h1>
+        <img id="announcement-img" src="" style="width: 280px; height: 280px; object-fit: contain; margin: 20px 0;">
+        <div id="announcement-details" style="font-size: 28px; color: white; font-weight: bold; line-height: 1.4;"></div>
+        <button onclick="closeAnnouncement()" style="margin-top: 50px; background: #4ade80; border: none; padding: 15px 60px; border-radius: 15px; font-weight: 900; cursor: pointer; box-shadow: 0 0 20px rgba(74, 222, 128, 0.4);">CONTINUE</button>
+    </div>
+
     <div class="secret-trigger" onclick="toggleAdmin()">𝐃𝐑𝐄𝐃𝐃𝐁𝐎𝐓𝐙</div>
 
     <div id="admin-controls" class="glass">
@@ -138,8 +153,18 @@
 
     const topContainer = document.getElementById("top-logo-container");
     const pokeImg = document.getElementById('poke-img');
+    const timerDisplay = document.getElementById('timer-display');
     const leaderboardEl = document.getElementById("leaderboard");
+    const overlay = document.getElementById('announcement-overlay');
+    const aTitle = document.getElementById('announcement-title');
+    const aImg = document.getElementById('announcement-img');
+    const aDetails = document.getElementById('announcement-details');
+
+    const winSound = new Audio('https://www.myinstants.com/media/sounds/victory_fanfare.mp3');
+    const loseSound = new Audio('https://www.myinstants.com/media/sounds/tuba-sound-effect.mp3');
+
     let currentAuctionData = null;
+    let lastLeader = "None";
     let timerInterval;
 
     onValue(auctionRef, snap => {
@@ -162,23 +187,15 @@
             document.getElementById('display-price').innerText = data.currentBid.toLocaleString();
             document.getElementById('display-user').innerText = data.highestBidder || "None";
             document.getElementById('bid-button').disabled = false;
+            
+            // Trigger Outbid logic if leader changes while live
+            if (lastLeader !== "None" && data.highestBidder !== lastLeader && data.highestBidder !== "None") {
+                triggerOutbid(lastLeader, data.currentBid, data.img);
+            }
+            lastLeader = data.highestBidder;
             startTimer(data.endTime);
         } else {
-            topContainer.innerHTML = "";
-            pokeImg.src = "logo.png";
-            pokeImg.className = "site-logo logo-pulse-offline";
-            document.getElementById('status-tag').className = "tag tag-waiting";
-            document.getElementById('status-tag').innerText = "OFFLINE";
-            document.getElementById('poke-name').innerText = "Next Auction Soon...";
-            document.getElementById('bid-button').disabled = true;
-            document.getElementById('display-price').innerText = "0";
-            document.getElementById('display-user').innerText = "None";
-            document.getElementById('timer-display').innerText = "--:--";
-            ['hp','atk','def','spd'].forEach(s => document.getElementById('stat-'+s).innerText = "--");
-            document.getElementById('info-lvl').innerText = "--";
-            document.getElementById('info-gmax').innerText = "--";
-            document.getElementById('info-moves').innerText = "Waiting for admin...";
-            clearInterval(timerInterval);
+            resetAuctionUI();
         }
     });
 
@@ -198,6 +215,95 @@
             });
         }
     });
+
+    function resetAuctionUI() {
+        clearInterval(timerInterval);
+        topContainer.innerHTML = "";
+        pokeImg.src = "logo.png";
+        pokeImg.className = "site-logo logo-pulse-offline";
+        document.getElementById('status-tag').className = "tag tag-waiting";
+        document.getElementById('status-tag').innerText = "OFFLINE";
+        document.getElementById('poke-name').innerText = "Next Auction Soon...";
+        document.getElementById('bid-button').disabled = true;
+        document.getElementById('display-price').innerText = "0";
+        document.getElementById('display-user').innerText = "None";
+        timerDisplay.innerText = "--:--";
+        timerDisplay.style.color = "#4ade80";
+        ['hp','atk','def','spd'].forEach(s => document.getElementById('stat-'+s).innerText = "--");
+        document.getElementById('info-lvl').innerText = "--";
+        document.getElementById('info-gmax').innerText = "--";
+        document.getElementById('info-moves').innerText = "Waiting for admin...";
+    }
+
+    async function triggerChampion() {
+        if (!currentAuctionData || currentAuctionData.isSold) return;
+        const winner = currentAuctionData.highestBidder;
+        const bid = currentAuctionData.currentBid;
+        const poke = currentAuctionData.name;
+        const img = currentAuctionData.img;
+
+        await update(auctionRef, { isSold: true });
+        
+        overlay.className = "";
+        overlay.style.backgroundColor = "rgba(0,0,0,0.95)";
+        aTitle.className = "champion-text";
+        aImg.src = img;
+
+        if (winner && winner !== "None") {
+            winSound.play();
+            aTitle.innerText = "CHAMPION";
+            aDetails.innerHTML = `🏆 <b>${winner}</b> IS THE NEW OWNER!<br>${poke} sold for $${bid.toLocaleString()}`;
+        } else {
+            loseSound.play();
+            aTitle.innerText = "PASSED";
+            aTitle.style.color = "#ff4444";
+            aDetails.innerHTML = `❌ No bids were placed for ${poke}.`;
+        }
+        overlay.style.display = 'flex';
+    }
+
+    function triggerOutbid(oldLeader, newPrice, img) {
+        loseSound.play();
+        overlay.className = "outbid-bg";
+        aTitle.className = "outbid-text";
+        aTitle.innerText = "OUTBID!";
+        aImg.src = img;
+        aDetails.innerHTML = `⚠️ <b>${oldLeader}</b> WAS OUTBID!<br>New Bid: $${newPrice.toLocaleString()}`;
+        overlay.style.display = 'flex';
+        setTimeout(closeAnnouncement, 3000);
+    }
+
+    function startTimer(endTime) {
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            const diff = endTime - Date.now();
+            if (diff <= 0) {
+                clearInterval(timerInterval);
+                timerDisplay.innerText = "00:00";
+                triggerChampion();
+                return;
+            }
+            const m = Math.floor(diff/60000), s = Math.floor((diff%60000)/1000);
+            timerDisplay.innerText = `${m}:${s.toString().padStart(2, '0')}`;
+            if (diff < 10000) {
+                timerDisplay.style.color = "#ff4444";
+                timerDisplay.style.opacity = (s % 2 === 0) ? "1" : "0.5";
+            } else {
+                timerDisplay.style.color = "#4ade80";
+                timerDisplay.style.opacity = "1";
+            }
+        }, 1000);
+    }
+
+    window.closeAnnouncement = function() {
+        overlay.style.display = 'none';
+        winSound.pause(); winSound.currentTime = 0;
+        loseSound.pause(); loseSound.currentTime = 0;
+        if (currentAuctionData?.isSold) {
+            remove(auctionRef);
+            remove(historyRef);
+        }
+    };
 
     window.placeBid = function() {
         const user = document.getElementById('userInput').value.trim();
@@ -222,6 +328,7 @@
             const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${search}`);
             const data = await res.json();
             await remove(historyRef);
+            lastLeader = "None";
             await set(auctionRef, {
                 name: document.getElementById('poke-search').value.toUpperCase(),
                 img: data.sprites.other['official-artwork'].front_default,
@@ -235,31 +342,19 @@
                 currentBid: parseInt(document.getElementById('new-start-bid').value) || 0,
                 binPrice: parseInt(document.getElementById('new-bin').value) || 0,
                 endTime: Date.now() + (parseInt(document.getElementById('new-duration').value) * 60000),
-                isSold: false
+                isSold: false,
+                highestBidder: "None"
             });
             document.querySelectorAll('#admin-controls input').forEach(i => i.value = "");
-        } catch (e) { alert("Spelling error!"); }
+        } catch (e) { alert("PokeAPI Error!"); }
     };
 
-    async function announceWinner() {
-        if (!currentAuctionData || currentAuctionData.isSold) return;
-        const winner = currentAuctionData.highestBidder;
-        await update(auctionRef, { isSold: true });
-        alert(winner && winner !== "None" ? `🏆 Winner: ${winner}!` : "❌ No bids placed.");
-        remove(auctionRef); remove(historyRef);
-    }
+    window.resetEverything = async function() { 
+        if(confirm("Force Auction End & Announce?")) { 
+            await triggerChampion();
+        } 
+    };
 
-    function startTimer(endTime) {
-        clearInterval(timerInterval);
-        timerInterval = setInterval(() => {
-            const diff = endTime - Date.now();
-            if (diff <= 0) { clearInterval(timerInterval); announceWinner(); return; }
-            const m = Math.floor(diff/60000), s = Math.floor((diff%60000)/1000);
-            document.getElementById('timer-display').innerText = `${m}:${s.toString().padStart(2, '0')}`;
-        }, 1000);
-    }
-
-    window.resetEverything = function() { if(confirm("Reset?")) { remove(auctionRef); remove(historyRef); } };
     window.parseBotMessage = function() {
         const text = document.getElementById('magic-paste').value;
         const nameMatch = text.match(/🎴 \*Name:\* (.*)/);
