@@ -184,7 +184,10 @@
 
     onValue(query(historyRef, limitToLast(10)), snap => {
         const data = snap.val();
-        if (!currentAuctionData) { leaderboardEl.innerHTML = "<li>Awaiting next...</li>"; return; }
+        if (!currentAuctionData) { 
+            leaderboardEl.innerHTML = "<li style='justify-content: center; font-style: italic; color: #9ca3af;'>Market Closed | Next Auction Coming Soon</li>"; 
+            return; 
+        }
         leaderboardEl.innerHTML = data ? "" : "<li>No bids yet...</li>";
         if (data) {
             Object.values(data).sort((a,b) => b.amount - a.amount).forEach((bid, i) => {
@@ -205,7 +208,13 @@
         document.getElementById('bidInput').value = "";
     };
 
-    window.toggleAdmin = function() { if (prompt("Key:") === "dredd123") document.getElementById('admin-controls').style.display = 'block'; };
+    window.toggleAdmin = function() { 
+        if (prompt("Key:") === "dredd123") {
+            const adminPanel = document.getElementById('admin-controls');
+            adminPanel.style.display = 'block';
+            adminPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    };
 
     window.updateAuction = async function() {
         const search = document.getElementById('poke-search').value.toLowerCase();
@@ -214,7 +223,7 @@
             const data = await res.json();
             await remove(historyRef);
             await set(auctionRef, {
-                name: search.toUpperCase(),
+                name: document.getElementById('poke-search').value.toUpperCase(),
                 img: data.sprites.other['official-artwork'].front_default,
                 hp: document.getElementById('new-hp').value,
                 atk: document.getElementById('new-atk').value,
