@@ -158,8 +158,11 @@
     topLogo.src = "logo.png";
     topLogo.className = "site-logo logo-live";
 
+    let currentAuctionData = null;
+
     onValue(auctionRef, snap => {
         const data = snap.val();
+        currentAuctionData = data;
         if (data && !data.isSold) {
             topContainer.appendChild(topLogo);
             pokeImg.src = data.img;
@@ -189,7 +192,6 @@
             document.getElementById('display-price').innerText = "0";
             document.getElementById('display-user').innerText = "None";
             document.getElementById('timer-display').innerText = "--:--";
-            // Clear stats
             ['hp','atk','def','spd'].forEach(s => document.getElementById('stat-'+s).innerText = "--");
             document.getElementById('info-lvl').innerText = "--";
             document.getElementById('info-gmax').innerText = "--";
@@ -199,13 +201,10 @@
 
     onValue(query(historyRef, limitToLast(10)), snap => {
         const data = snap.val();
-        const isLive = document.getElementById('status-tag').innerText === "LIVE";
-        
-        if (!isLive) {
+        if (!currentAuctionData) {
             leaderboardEl.innerHTML = "<li style='justify-content: center;'>Awaiting next auction...</li>";
             return;
         }
-
         leaderboardEl.innerHTML = data ? "" : "<li>No bids yet...</li>";
         if (data) {
             Object.values(data).sort((a,b) => b.amount - a.amount).forEach((bid, i) => {
@@ -216,6 +215,18 @@
             });
         }
     });
+
+    window.placeBid = function() {
+        const user = document.getElementById('userInput').value.trim();
+        const bid = parseInt(document.getElementById('bidInput').value);
+        if(!user || isNaN(bid) || bid <= currentAuctionData.currentBid) {
+            alert("Bid must be higher than $" + currentAuctionData.currentBid);
+            return;
+        }
+        update(auctionRef, { currentBid: bid, highestBidder: user });
+        push(historyRef, { user, amount: bid, time: Date.now() });
+        document.getElementById('bidInput').value = "";
+    };
 
     window.toggleAdmin = function() {
         if (prompt("Key:") === "dredd123") {
@@ -239,32 +250,47 @@
     };
 
     window.updateAuction = async function() {
-        const search = document.getElementById('poke-search').value.toLowerCase();
-        const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${search}`);
-        const data = await res.json();
-        await remove(historyRef);
-        set(auctionRef, {
-            name: document.getElementById('poke-search').value.toUpperCase(),
-            img: data.sprites.other['official-artwork'].front_default,
-            hp: document.getElementById('new-hp').value,
-            atk: document.getElementById('new-atk').value,
-            def: document.getElementById('new-def').value,
-            spd: document.getElementById('new-spd').value,
-            lvl: document.getElementById('new-lvl').value,
-            gmax: document.getElementById('new-gmax').value,
-            moves: document.getElementById('new-moves').value,
-            currentBid: parseInt(document.getElementById('new-start-bid').value) || 0,
-            binPrice: parseInt(document.getElementById('new-bin').value) || 0,
-            endTime: Date.now() + (parseInt(document.getElementById('new-duration').value) * 60000)
-        });
+        const searchInput = document.getElementById('poke-search');
+        const search = searchInput.value.toLowerCase();
+        
+        try {
+            const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${search}`);
+            const data = await res.json();
+            await remove(historyRef);
+            
+            await set(auctionRef, {
+                name: searchInput.value.toUpperCase(),
+                img: data.sprites.other['official-artwork'].front_default,
+                hp: document.getElementById('new-hp').value,
+                atk: document.getElementById('new-atk').value,
+                def: document.getElementById('new-def').value,
+                spd: document.getElementById('new-spd').value,
+                lvl: document.getElementById('new-lvl').value,
+                gmax: document.getElementById('new-gmax').value,
+                moves: document.getElementById('new-moves').value,
+                currentBid: parseInt(document.getElementById('new-start-bid').value) || 0,
+                binPrice: parseInt(document.getElementById('new-bin').value) || 0,
+                endTime: Date.now() + (parseInt(document.getElementById('new-duration').value) * 60000)
+            });
+
+            // Clear all Admin Input Fields
+            ['poke-search', 'new-lvl', 'new-hp', 'new-atk', 'new-def', 'new-spd', 'new-gmax', 'new-moves', 'new-start-bid', 'new-bin', 'new-duration'].forEach(id => {
+                document.getElementById(id).value = "";
+            });
+            
+        } catch (err) {
+            alert("Pokemon not found! Check the spelling.");
+        }
     };
 
     window.resetEverything = function() { if(confirm("Close & Reset Auction?")) { remove(auctionRef); remove(historyRef); } };
 
+    let timerInterval;
     function startTimer(endTime) {
-        const t = setInterval(() => {
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
             const diff = endTime - Date.now();
-            if (diff < 0) { clearInterval(t); document.getElementById('timer-display').innerText = "00:00"; return; }
+            if (diff < 0) { clearInterval(timerInterval); document.getElementById('timer-display').innerText = "00:00"; return; }
             const m = Math.floor(diff/60000), s = Math.floor((diff%60000)/1000);
             document.getElementById('timer-display').innerText = `${m}:${s.toString().padStart(2, '0')}`;
         }, 1000);
