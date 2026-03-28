@@ -3,61 +3,48 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DreddBotz | Pro Auction Elite</title>
+    <title>DreddBotz | Automated Master</title>
     <link rel="icon" type="image/png" href="logo.png">
-
     <style>
+        /* [KEEP ALL CSS FROM THE PREVIOUS MASTER CODE EXACTLY AS IS] */
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
         body { background: #0f0c29; background: linear-gradient(to bottom, #1a1a2e, #16213e, #0f0c29); color: white; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 20px; overflow-x: hidden; scroll-behavior: smooth; }
-        
         #top-logo-container { height: 110px; display: flex; align-items: center; justify-content: center; width: 100%; transition: 0.5s ease; }
         .site-logo { width: 120px; height: 120px; object-fit: contain; border-radius: 50%; transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
-        
         .logo-pulse-offline { animation: pulse-offline 3s infinite ease-in-out; filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.1)); }
         .logo-live { filter: drop-shadow(0 0 15px rgba(74, 222, 128, 0.6)); animation: pulse-green 2s infinite; width: 100px; height: 100px; }
-
         @keyframes pulse-offline { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
         @keyframes pulse-green { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
         @keyframes pulse-gold { 0% { transform: scale(1); text-shadow: 0 0 10px #facc15; } 50% { transform: scale(1.05); text-shadow: 0 0 40px #facc15; } 100% { transform: scale(1); } }
         @keyframes flash-red { 0% { background: rgba(255,0,0,0.5); } 50% { background: rgba(0,0,0,0.9); } 100% { background: rgba(255,0,0,0.5); } }
         @keyframes pulse-bin { 0% { box-shadow: 0 0 5px #facc15; } 50% { box-shadow: 0 0 25px #facc15; } 100% { box-shadow: 0 0 5px #facc15; } }
-
         .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 24px; padding: 24px; width: 100%; max-width: 450px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); margin-bottom: 20px; position: relative; z-index: 10; }
         h1 { text-align: center; font-size: 26px; font-weight: 900; text-transform: uppercase; font-style: italic; background: linear-gradient(to right, #4ade80, #059669); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 20px; }
-        
         .status-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
         .tag { font-size: 10px; font-weight: bold; padding: 4px 12px; border-radius: 99px; text-transform: uppercase; }
         .tag-live { background: #16a34a; }
         .tag-waiting { background: #4b5563; }
         #timer-display { color: #4ade80; font-family: monospace; font-size: 18px; font-weight: bold; transition: 0.3s; }
-
         .poke-display { display: flex; flex-direction: column; align-items: center; text-align: center; }
         #poke-img-container { width: 160px; height: 160px; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; }
         #poke-img { width: 100%; height: 100%; object-fit: contain; }
         #poke-name { font-size: 24px; font-weight: 900; text-transform: uppercase; font-style: italic; margin: 10px 0; }
-
         .main-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 15px 0; width: 100%; }
         .stat-box { background: rgba(255,255,255,0.05); padding: 8px; border-radius: 12px; text-align: center; font-size: 9px; color: #9ca3af; }
         .stat-val { display: block; color: white; font-size: 12px; font-weight: bold; margin-top: 2px; }
-
         .extra-info { background: rgba(0,0,0,0.2); border-radius: 15px; padding: 12px; margin-bottom: 15px; text-align: left; font-size: 12px; border: 1px solid rgba(255,255,255,0.05); width: 100%; }
         .info-row { display: flex; justify-content: space-between; margin-bottom: 5px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 3px; }
-
         .history-container { margin-top: 10px; min-height: 60px; max-height: 180px; overflow-y: auto; background: rgba(0,0,0,0.2); border-radius: 15px; padding: 10px; border: 1px solid rgba(255,255,255,0.1); }
         #leaderboard { list-style: none; padding: 0; }
         #leaderboard li { margin: 5px 0; padding: 8px; background: rgba(255,255,255,0.05); border-radius: 8px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
         #leaderboard li.top-bidder { background: rgba(250, 204, 21, 0.1); border: 1px solid rgba(250, 204, 21, 0.3); color: #facc15; font-weight: bold; }
-
         .bid-section { border-top: 1px solid rgba(255,255,255,0.1); border-bottom: 1px solid rgba(255,255,255,0.1); margin: 15px 0; padding: 15px 0; text-align: center; }
         #display-price { font-size: 38px; font-weight: 900; color: #facc15; font-family: monospace; }
-        
         textarea, input { width: 100%; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); padding: 12px; border-radius: 12px; color: white; margin-bottom: 10px; outline: none; font-size: 13px; }
         .bid-btn { width: 100%; background: linear-gradient(135deg, #25D366 0%, #128C7E 100%); color: white; border: none; padding: 15px; border-radius: 15px; font-weight: 900; text-transform: uppercase; cursor: pointer; margin-bottom: 10px; }
         .bin-ui-btn { width: 100%; background: linear-gradient(135deg, #facc15 0%, #eab308 100%); color: #000; border: none; padding: 15px; border-radius: 15px; font-weight: 900; text-transform: uppercase; cursor: pointer; margin-bottom: 10px; display: none; animation: pulse-bin 2s infinite; }
-        
         .secret-trigger { margin-top: 40px; color: rgba(255,255,255,0.1); font-size: 10px; cursor: pointer; text-align: center; width: 100%; }
         #admin-controls { display: none; margin-top: 20px; }
-
         #announcement-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 10000; flex-direction: column; align-items: center; justify-content: center; text-align: center; backdrop-filter: blur(15px); background: rgba(0,0,0,0.95); }
         .champion-text { animation: pulse-gold 1.5s infinite ease-in-out; color: #facc15; font-size: 80px; font-weight: 900; font-style: italic; }
         .outbid-bg { animation: flash-red 0.5s infinite; }
@@ -78,14 +65,12 @@
         <div class="poke-display">
             <div id="poke-img-container"><img id="poke-img" src="logo.png" class="site-logo logo-pulse-offline"></div>
             <h2 id="poke-name">Next Auction Soon...</h2>
-
             <div class="main-stats">
                 <div class="stat-box">HP<span class="stat-val" id="stat-hp">--</span></div>
                 <div class="stat-box">ATK<span class="stat-val" id="stat-atk">--</span></div>
                 <div class="stat-box">DEF<span class="stat-val" id="stat-def">--</span></div>
                 <div class="stat-box">SPD<span class="stat-val" id="stat-spd">--</span></div>
             </div>
-
             <div class="extra-info">
                 <div class="info-row"><span>🏹 Level:</span> <span id="info-lvl">--</span></div>
                 <div class="info-row"><span>🟨 G-Max:</span> <span id="info-gmax">--</span></div>
@@ -112,7 +97,7 @@
         <h1 id="announcement-title"></h1>
         <img id="announcement-img" src="" style="width: 280px; height: 280px; object-fit: contain; margin: 20px 0;">
         <div id="announcement-details" style="font-size: 28px; color: white; font-weight: bold; line-height: 1.4;"></div>
-        <button onclick="closeAnnouncement()" style="margin-top: 50px; background: #4ade80; border: none; padding: 15px 60px; border-radius: 15px; font-weight: 900; cursor: pointer; box-shadow: 0 0 20px rgba(74, 222, 128, 0.4);">CONTINUE</button>
+        <button onclick="closeAnnouncement()" style="margin-top: 50px; background: #4ade80; border: none; padding: 15px 60px; border-radius: 15px; font-weight: 900; cursor: pointer;">CONTINUE</button>
     </div>
 
     <div class="secret-trigger" onclick="toggleAdmin()">𝐃𝐑𝐄𝐃𝐃𝐁𝐎𝐓𝐙</div>
@@ -131,7 +116,7 @@
         <input type="number" id="new-bin" placeholder="BIN Price">
         <input type="number" id="new-duration" placeholder="Minutes">
         <button onclick="updateAuction()" class="bid-btn">🚀 Start Live Auction</button>
-        <button onclick="resetEverything()" style="background:#f44336; border:none; width:100%; padding:10px; border-radius:15px; font-weight:bold; color:white;">🗑 Force End & Close</button>
+        <button onclick="resetEverything()" style="background:#f44336; border:none; width:100%; padding:10px; border-radius:15px; font-weight:bold; color:white;">🗑 Force Stop & Reset</button>
     </div>
 
 <script type="module">
@@ -171,7 +156,7 @@
     let lastLeader = "None";
     let timerInterval;
 
-    // LOCAL NAME MEMORY
+    // Load saved name
     window.addEventListener('load', () => { if(localStorage.getItem('dredd_name')) uInput.value = localStorage.getItem('dredd_name'); });
     uInput.addEventListener('input', () => { localStorage.setItem('dredd_name', uInput.value.trim()); });
 
@@ -195,13 +180,11 @@
             document.getElementById('display-user').innerText = data.highestBidder || "None";
             document.getElementById('bid-button').disabled = false;
             
-            // Show BIN button if price exists
             if (data.binPrice && data.binPrice > 0) {
                 binBtnUI.style.display = "block";
                 binBtnUI.innerText = `⚡ BUY IT NOW: $${data.binPrice.toLocaleString()}`;
             } else { binBtnUI.style.display = "none"; }
 
-            // Targeted Outbid Flash
             if (lastLeader !== "None" && data.highestBidder !== lastLeader && data.highestBidder !== "None") {
                 triggerOutbid(lastLeader, data.currentBid, data.img);
             }
@@ -212,15 +195,17 @@
 
     onValue(query(historyRef, limitToLast(10)), snap => {
         const data = snap.val();
-        if (!currentAuctionData) { leaderboardEl.innerHTML = "<li style='justify-content: center; font-style: italic; color: #9ca3af;'>Market Closed</li>"; return; }
-        leaderboardEl.innerHTML = data ? "" : "<li>No bids yet...</li>";
-        if (data) {
-            Object.values(data).sort((a,b) => b.amount - a.amount).forEach((bid, i) => {
-                const li = document.createElement("li"); if (i === 0) li.className = "top-bidder";
-                li.innerHTML = `<span>${bid.user}</span> <span>$${bid.amount.toLocaleString()}</span>`;
-                leaderboardEl.appendChild(li);
-            });
+        // FORCE CLEAR IF NO AUCTION ACTIVE
+        if (!currentAuctionData || !data) { 
+            leaderboardEl.innerHTML = "<li style='justify-content: center; font-style: italic; color: #9ca3af;'>Market Closed</li>"; 
+            return; 
         }
+        leaderboardEl.innerHTML = "";
+        Object.values(data).sort((a,b) => b.amount - a.amount).forEach((bid, i) => {
+            const li = document.createElement("li"); if (i === 0) li.className = "top-bidder";
+            li.innerHTML = `<span>${bid.user}</span> <span>$${bid.amount.toLocaleString()}</span>`;
+            leaderboardEl.appendChild(li);
+        });
     });
 
     function resetUI() {
@@ -254,11 +239,11 @@
                 winSound.play(); aTitle.innerText = "CHAMPION"; aTitle.className = "champion-text";
                 aDetails.innerHTML = `🏆 CONGRATS ${winner}!<br>You won ${poke} for $${bid.toLocaleString()}!`;
             } else {
-                loseSound.play(); aTitle.innerText = "SOLD"; aTitle.style.color = "#ff4444"; aTitle.className = "";
+                loseSound.play(); aTitle.innerText = "SOLD"; aTitle.style.color = "#ff4444";
                 aDetails.innerHTML = `❌ Hard Luck!<br><b>${winner}</b> claimed ${poke} for $${bid.toLocaleString()}`;
             }
         } else {
-            loseSound.play(); aTitle.innerText = "PASSED"; aTitle.style.color = "#9ca3af"; aTitle.className = "";
+            loseSound.play(); aTitle.innerText = "PASSED"; aTitle.style.color = "#9ca3af";
             aDetails.innerHTML = `No bids were placed for ${poke}.`;
         }
         overlay.style.display = 'flex';
@@ -274,7 +259,7 @@
 
     window.buyItNow = async function() {
         const user = uInput.value.trim(); if(!user) return alert("Enter Name!");
-        if(!confirm(`Buy ${currentAuctionData.name} instantly for $${currentAuctionData.binPrice}?`)) return;
+        if(!confirm(`Buy instantly for $${currentAuctionData.binPrice}?`)) return;
         await update(auctionRef, { currentBid: currentAuctionData.binPrice, highestBidder: user });
         await push(historyRef, { user: user, amount: currentAuctionData.binPrice });
         triggerChampion();
@@ -294,6 +279,7 @@
 
     window.closeAnnouncement = function() {
         overlay.style.display = 'none'; winSound.pause(); winSound.currentTime = 0; loseSound.pause(); loseSound.currentTime = 0;
+        // AUTOMATED CLEANUP
         if (currentAuctionData?.isSold) { remove(auctionRef); remove(historyRef); }
     };
 
@@ -311,9 +297,16 @@
 
     window.updateAuction = async function() {
         const search = document.getElementById('poke-search').value.toLowerCase();
+        if(!search) return alert("Pokemon Name?");
         try {
             const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${search}`); const data = await res.json();
-            await remove(historyRef); lastLeader = "None";
+            
+            // 1. AUTOMATED LB RESET - DELETE HISTORY FIRST
+            await remove(historyRef);
+            leaderboardEl.innerHTML = ""; 
+            lastLeader = "None";
+
+            // 2. SET NEW AUCTION
             await set(auctionRef, {
                 name: document.getElementById('poke-search').value.toUpperCase(),
                 img: data.sprites.other['official-artwork'].front_default,
@@ -330,7 +323,7 @@
         } catch (e) { alert("PokeAPI Error!"); }
     };
 
-    window.resetEverything = async function() { if(confirm("Force End?")) await triggerChampion(); };
+    window.resetEverything = async function() { if(confirm("End and Wipe?")) { await triggerChampion(); setTimeout(closeAnnouncement, 1000); }};
 
     window.parseBotMessage = function() {
         const text = document.getElementById('magic-paste').value;
